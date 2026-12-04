@@ -13,7 +13,7 @@ Install a Windows app, open one you already use, or choose **Locate** to identif
 | ISPvu | [ISPvu 0.3.1](https://github.com/PeteZDj/ispvu/releases/download/v0.3.1/ISPvu-win-x64-Setup.exe) |
 | WorkGrids | [WorkGrids 1.4.0](https://workgrids.xyz/downloads/WorkGrids-Setup-1.4.0.exe) |
 | DeskSync | [DeskSync 0.3.4](https://github.com/PeteZDj/desksync/releases/download/v0.3.4/Desksync-Setup-0.3.4-win-x64.exe) |
-| VoicePage | [VoicePage 4.8.3](https://afrosoftware.com/downloads/voicepage/VoicePage%20Setup.exe) · [signed reader manifest](https://afrosoftware.com/downloads/voicepage/voicepage-release.json) |
+| VoicePage | [VoicePage 4.8.4](https://afrosoftware.com/downloads/voicepage/4.8.4/VoicePage%20Setup.exe) |
 
 The Suite and LifeMan installers offer an all-users installation under `C:\Program Files\AfroSoftware` and a per-user installation. Existing applications retain their Windows installer registrations, update channels and data. Installing VoicePage through the Suite configures the signed reader feed.
 
