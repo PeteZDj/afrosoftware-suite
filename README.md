@@ -1,4 +1,12 @@
-# AfroSoftware Suite for Windows
+# AfroSoftware Suite
+
+[Download AfroSoftware for Android](https://afrosoftware.com/downloads/android/AfroSoftware.apk) · [Android releases](https://github.com/PeteZDj/afrosoftware-suite/releases/tag/android-v1.0.0)
+
+On Android, **Website** opens the full live AfroSoftware site. **App store** shows the installed and available versions of LifeMan, MailDesk, ISPvu, WorkGrids, DeskSync, VoicePage, Todo LifeMan and AfroSoftware itself. Choose an app to install it. Android asks you to allow this source on the first installation, then shows its own confirmation. The store checks the signed catalog, package identity, version, signing certificate, and APK checksum before opening that prompt.
+
+The [Android project](android) builds with JDK 17 and Android SDK 36. Run `gradlew assembleRelease` inside that directory. The [release tools](release) sign new builds, stage versioned APKs, and publish the catalog. Installed apps keep their original Android signing identities. After staging a new AfroSoftware release, refresh the public `downloads/android/AfroSoftware.apk` link to the same signed bytes. Run the [device checks](.github/workflows/android-store.yml) against the published catalog.
+
+## Windows
 
 [Download the Suite installer](https://afrosoftware.com/downloads/suite/AfroSoftware-Suite-Setup.exe) · [GitHub releases](https://github.com/PeteZDj/afrosoftware-suite/releases) · [AfroSoftware catalog](https://afrosoftware.com/software)
 

@@ -1,0 +1,117 @@
+package com.afrosoftware.suite;
+
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.util.AtomicFile;
+import android.util.Base64;
+import org.json.*;
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.security.*;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.*;
+
+final class Catalog {
+    static final String FEED="https://afrosoftware.com/downloads/android/catalog.json";
+    static final int MAX_CATALOG=256*1024;
+    static final class App {
+        final String name, id, version, description, url, hash, signer;
+        final long code, bytes;
+        App(JSONObject row) throws JSONException {
+            name=row.getString("name"); id=row.getString("package"); version=row.getString("version");
+            code=row.getLong("code"); description=row.getString("description"); bytes=row.getLong("bytes");
+            hash=row.getString("sha256"); signer=row.getString("certificate"); url=row.getString("url");
+            Uri uri=Uri.parse(url);
+            if(!id.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+") || code<1 ||
+               bytes<1 || bytes>500_000_000L || !hash.matches("[0-9a-f]{64}") || !signer.matches("[0-9a-f]{64}") ||
+               !"https".equals(uri.getScheme()) || !"afrosoftware.com".equals(uri.getEncodedAuthority()) ||
+               !uri.getPath().startsWith("/downloads/android/"))throw new JSONException("Invalid Android release");
+        }
+    }
+    final Context context;
+    final AtomicFile cache;
+    Catalog(Context context) { this.context=context; cache=new AtomicFile(new File(context.getFilesDir(),"android-catalog.json")); }
+    static byte[] read(InputStream stream,int limit) throws IOException {
+        try(InputStream in=stream; ByteArrayOutputStream out=new ByteArrayOutputStream()) {
+            byte[] buf=new byte[8192]; int n;
+            while((n=in.read(buf))!=-1){ if(out.size()+n>limit)throw new IOException("Response too large");out.write(buf,0,n); }
+            return out.toByteArray();
+        }
+    }
+    List<App> verify(byte[] data) throws Exception {
+        JSONObject envelope=new JSONObject(new String(data,StandardCharsets.UTF_8));
+        byte[] payload=Base64.decode(envelope.getString("payload"),Base64.DEFAULT);
+        String pem=new String(read(context.getAssets().open("release-public.pem"),8192),StandardCharsets.US_ASCII)
+                .replace("-----BEGIN PUBLIC KEY-----","").replace("-----END PUBLIC KEY-----","");
+        Signature signature=Signature.getInstance("SHA256withRSA");
+        signature.initVerify(KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(Base64.decode(pem,Base64.DEFAULT))));
+        signature.update(payload);
+        if(!signature.verify(Base64.decode(envelope.getString("signature"),Base64.DEFAULT)))throw new IOException("Catalog signature does not match");
+        JSONObject channel=new JSONObject(new String(payload,StandardCharsets.UTF_8));
+        if(!"afrosoftware-android-v1".equals(channel.getString("channel")))throw new IOException("Unexpected catalog");
+        JSONArray array=channel.getJSONArray("apps"); List<App> apps=new ArrayList<>(); Set<String> ids=new HashSet<>();
+        for(int i=0;i<array.length();i++){App app=new App(array.getJSONObject(i));if(!ids.add(app.id))throw new IOException("Duplicate package");apps.add(app);}
+        return apps;
+    }
+    List<App> cached() throws Exception { return verify(read(cache.openRead(),MAX_CATALOG)); }
+    static HttpURLConnection open(String url) throws IOException {
+        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
+        c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
+        if(c.getResponseCode()!=200){int code=c.getResponseCode();c.disconnect();throw new IOException("Download returned "+code);}
+        return c;
+    }
+    List<App> refresh() throws Exception {
+        HttpURLConnection c=open(FEED); byte[] bytes;
+        try{bytes=read(c.getInputStream(),MAX_CATALOG);}finally{c.disconnect();}
+        List<App> apps=verify(bytes); FileOutputStream out=cache.startWrite();
+        try{out.write(bytes);cache.finishWrite(out);}catch(IOException e){cache.failWrite(out);throw e;}
+        return apps;
+    }
+    static String hex(byte[] bytes) {
+        StringBuilder b=new StringBuilder(bytes.length*2);
+        for(byte x:bytes)b.append(Character.forDigit((x>>4)&15,16)).append(Character.forDigit(x&15,16));
+        return b.toString();
+    }
+    File destination(App app) throws IOException {
+        File dir=new File(context.getCacheDir(),"packages");
+        if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cannot prepare download folder");
+        return new File(dir,app.id+"-"+app.hash+".apk");
+    }
+    void validate(App app,File file) throws Exception {
+        if(file.length()!=app.bytes)throw new IOException("Incomplete download");
+        MessageDigest sha=MessageDigest.getInstance("SHA-256");byte[] b=new byte[65536];
+        try(InputStream in=new FileInputStream(file)){int n;while((n=in.read(b))!=-1)sha.update(b,0,n);}
+        if(!hex(sha.digest()).equals(app.hash))throw new IOException("Download checksum mismatch");
+        PackageInfo info=context.getPackageManager().getPackageArchiveInfo(file.getPath(),PackageManager.GET_SIGNING_CERTIFICATES);
+        if(info==null || !app.id.equals(info.packageName) || app.code!=info.getLongVersionCode() || info.signingInfo==null)
+            throw new IOException("Android package or version does not match the release");
+        android.content.pm.Signature[] signatures=info.signingInfo.getApkContentsSigners();
+        if(signatures.length!=1 || !hex(sha.digest(signatures[0].toByteArray())).equals(app.signer))
+            throw new IOException("APK publisher does not match the release");
+    }
+    interface Progress {void set(int percent);}
+    File download(App app, Progress progress) throws Exception {
+        File file=destination(app);
+        if(file.exists()){
+            try{validate(app,file);return file;}catch(Exception bad){if(!file.delete())throw bad;}
+        }
+        File part=File.createTempFile("download-",".part",file.getParentFile());
+        try{
+            HttpURLConnection c=open(app.url); long count=0;int previous=-1;
+            try(InputStream in=c.getInputStream();OutputStream out=new FileOutputStream(part)){
+                byte[] buf=new byte[65536];int n;
+                while((n=in.read(buf))!=-1){
+                    if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("Download canceled");
+                    count+=n;if(count>app.bytes)throw new IOException("Unexpected package length");out.write(buf,0,n);
+                    int percent=(int)(100*count/app.bytes);if(percent!=previous){previous=percent;progress.set(percent);}
+                }
+            }finally{c.disconnect();}
+            if(count!=app.bytes||!part.renameTo(file))throw new IOException("Could not stage complete download");
+            try{validate(app,file);}catch(Exception invalid){file.delete();throw invalid;}
+            return file;
+        }finally{part.delete();}
+    }
+}

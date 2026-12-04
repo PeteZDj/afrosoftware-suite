@@ -1,0 +1,23 @@
+name: Android store and app checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Fetch verified release APKs
+        run: |
+          mkdir -p "$RUNNER_TEMP/apks"
+          python3 android/qa/device.py fetch "$RUNNER_TEMP/apks"
+      - name: Enable emulator acceleration
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: python3 android/qa/device.py device "$RUNNER_TEMP/apks"

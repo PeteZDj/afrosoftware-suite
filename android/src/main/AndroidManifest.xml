@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <queries>
+        <package android:name="xyz.lifeman.app"/>
+        <package android:name="xyz.lifeman.todo"/>
+        <package android:name="xyz.workgrids.mobile"/>
+        <package android:name="com.afrosoftware.desksync"/>
+        <package android:name="com.afrosoftware.maildesk"/>
+        <package android:name="com.afrosoftware.voicepage"/>
+        <package android:name="com.afrosoftware.ispvu"/>
+    </queries>
+    <application android:label="AfroSoftware" android:theme="@style/AppTheme" android:icon="@drawable/app_icon" android:allowBackup="false" android:usesCleartextTraffic="false">
+        <activity android:name=".MainActivity" android:exported="true" android:configChanges="keyboardHidden|orientation|screenSize|screenLayout" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="com.afrosoftware.suite.installers" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/installers"/></provider>
+    </application>
+</manifest>
