@@ -37,7 +37,7 @@ Install a Windows app, open one you already use, or choose **Locate** to identif
 | LifeMan Desktop | [LifeMan Notes and workspaces](https://lifeman.xyz/downloads/LifeMan-Desktop-Setup.exe) |
 | MailDesk | [MailDesk 0.2.0](https://afrosoftware.com/downloads/maildesk/MailDesk-Setup-0.2.0.exe) |
 | ISPvu | [ISPvu 0.3.1](https://github.com/PeteZDj/ispvu/releases/download/v0.3.1/ISPvu-win-x64-Setup.exe) |
-| WorkGrids | [WorkGrids 1.4.0](https://workgrids.xyz/downloads/WorkGrids-Setup-1.4.0.exe) |
+| WorkGrids | [WorkGrids 1.5.0](https://workgrids.xyz/downloads/WorkGrids-Setup-1.5.0.exe) |
 | DeskSync | [DeskSync 0.3.4](https://github.com/PeteZDj/desksync/releases/download/v0.3.4/Desksync-Setup-0.3.4-win-x64.exe) |
 | VoicePage | [VoicePage 4.8.4](https://afrosoftware.com/downloads/voicepage/4.8.4/VoicePage%20Setup.exe) |
 
