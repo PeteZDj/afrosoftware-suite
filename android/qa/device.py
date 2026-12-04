@@ -88,8 +88,16 @@ def store_button(description):
     raise AssertionError("Missing store button "+description)
 
 def launch(pkg):
-    adb("shell","monkey","-p",pkg,"-c","android.intent.category.LAUNCHER","1")
-    wait_for(lambda n:n.get("package")==pkg and (n.get("text") or n.get("content-desc")),75)
+    component=adb("shell","cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER",pkg).splitlines()[-1]
+    assert component.startswith(pkg+"/"),"No launch activity for "+pkg
+    print(adb("shell","am","start","-W","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER","-n",component),flush=True)
+    try:
+        wait_for(lambda n:n.get("package")==pkg and (n.get("text") or n.get("content-desc")),75)
+    except AssertionError:
+        screenshot("failed-launch-"+pkg)
+        print(adb("shell","dumpsys","activity","activities")[:3500],flush=True)
+        print(adb("logcat","-b","crash","-d","-t","400")[-3500:],flush=True)
+        raise
     time.sleep(1)
     assert adb("shell","pidof",pkg),pkg+" did not stay running"
     print("Launched",pkg,flush=True)
@@ -141,11 +149,15 @@ def device():
     while time.monotonic()<end and f"versionCode={latest} " not in adb("shell","dumpsys","package",store):
         time.sleep(1)
     assert f"versionCode={latest} " in adb("shell","dumpsys","package",store)
-    # Updating the foreground store may leave the system install-success screen on top.
-    for n in nodes():
-        if n.get("text","").lower()=="done" and "packageinstaller" in n.get("package",""):
-            tap(n);break
+    print(f"Android installed the store update, versionCode={latest}.",flush=True)
+    # Wait for the external installer to finish before reopening the replaced process.
+    try:
+        done=wait_for(lambda n:n.get("text","").lower()=="done" and "packageinstaller" in n.get("package",""),15)
+        tap(done)
+    except AssertionError:
+        pass  # Some Android builds leave the installer automatically after a self-update.
     adb("shell","input","keyevent","KEYCODE_HOME")
+    adb("shell","am","force-stop",store)
     launch(store);click_text("App store");store_button("Open ISPvu");screenshot("afrosoftware-store")
     print("Passed the store's own signed update through Android Package Installer.",flush=True)
     assert_no_crashes()
