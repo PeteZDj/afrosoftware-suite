@@ -148,19 +148,34 @@ def device():
     adb("shell","input","keyevent","KEYCODE_HOME")
     launch(store);click_text("App store");store_button("Open ISPvu");screenshot("afrosoftware-store")
     print("Passed the store's own signed update through Android Package Installer.",flush=True)
+    assert_no_crashes()
+
+def applications():
+    adb("shell","wm","size","1080x2200")
+    adb("shell","wm","density","300")
+    failed=[]
     for app in apps:
         pkg=app["package"]
-        if pkg in (isp,store):continue
-        install(pkg);launch(pkg)
-        if pkg==voice:
-            click_text("The listening room");wait_for(lambda n:has(n,"Page 1 of"));wait_for(lambda n:has(n,"Amara"));screenshot("voicepage-reader")
-        if pkg=="com.afrosoftware.maildesk":
-            wait_for(lambda n:has(n,"Connect a mailbox"));screenshot("maildesk-connect")
+        try:
+            adb("shell","input","keyevent","KEYCODE_HOME")
+            install(pkg);launch(pkg)
+            if pkg==voice:
+                click_text("The listening room");wait_for(lambda n:has(n,"Page 1 of"));wait_for(lambda n:has(n,"Amara"));screenshot("voicepage-reader")
+            if pkg=="com.afrosoftware.maildesk":
+                wait_for(lambda n:has(n,"Connect a mailbox"));screenshot("maildesk-connect")
+        except (AssertionError,subprocess.SubprocessError) as error:
+            print(f"{pkg}: {error}",flush=True)
+            screenshot("failure-"+pkg)
+            failed.append(pkg)
+    assert not failed,"Launch checks failed for "+", ".join(failed)
     launch(store);click_text("App store");store_button("Open ISPvu")
+    assert_no_crashes()
+    print("Passed installed-state detection and individual application launch checks.",flush=True)
+
+def assert_no_crashes():
     crash=adb("logcat","-b","crash","-d","-t","1500")
     for app in apps:
         assert "Process: "+app["package"]+"," not in crash,app["name"]+" crashed"
-    print("Passed website navigation, verified store installation, installed-state detection and launch checks.",flush=True)
 
 if __name__=="__main__":
-    fetch() if sys.argv[1]=="fetch" else device()
+    {"fetch":fetch,"device":device,"applications":applications}[sys.argv[1]]()

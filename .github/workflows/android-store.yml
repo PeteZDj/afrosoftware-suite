@@ -4,6 +4,10 @@ permissions:
   contents: read
 jobs:
   device:
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [device, applications]
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -20,10 +24,10 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: python3 android/qa/device.py device "$RUNNER_TEMP/apks"
+          script: python3 android/qa/device.py ${{ matrix.check }} "$RUNNER_TEMP/apks"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: android-device-screens
+          name: android-${{ matrix.check }}-screens
           path: android-device-screens
           if-no-files-found: ignore
