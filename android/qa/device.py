@@ -31,6 +31,10 @@ def fetch():
     subprocess.run(["openssl","dgst","-sha256","-verify",str(root/"android/src/main/assets/release-public.pem"),"-signature",str(folder/"sig"),str(folder/"payload")],check=True)
     live = json.loads(payload)
     assert live["channel"] == "afrosoftware-android-v1" and live["apps"] == apps
+    with download("https://afrosoftware.com/downloads/android/com.afrosoftware.suite/1/AfroSoftware-1.0.0.apk") as source:
+        baseline=source.read(12_000_000)
+    assert hashlib.sha256(baseline).hexdigest()=="9609069223c5d5bb862572c47c8b9395a7e979211af72098bd75c79ffe4e3994"
+    (folder/"old-store.apk").write_bytes(baseline)
     for app in apps:
         target = folder/(app["package"]+".apk")
         with download(app["url"]) as src, target.open("wb") as out:
@@ -71,6 +75,14 @@ def tap(n):
 def click_text(s,seconds=45):
     tap(wait_for(lambda n:has(n,s),seconds))
 
+def store_button(description):
+    for attempt in range(12):
+        for n in nodes():
+            if n.get("content-desc")==description:
+                return n
+        adb("shell","input","swipe","500","1860","500","560","380")
+    raise AssertionError("Missing store button "+description)
+
 def launch(pkg):
     adb("shell","monkey","-p",pkg,"-c","android.intent.category.LAUNCHER","1")
     wait_for(lambda n:n.get("package")==pkg and (n.get("text") or n.get("content-desc")),75)
@@ -90,7 +102,7 @@ def screenshot(name):
 def device():
     adb("shell","wm","size","1080x2200")
     adb("shell","wm","density","300")
-    install(store)
+    assert "Success" in adb("install",str(folder/"old-store.apk"))
     launch(store)
     wait_for(lambda n:n.get("class")=="android.webkit.WebView",60)
     tap(wait_for(lambda n:n.get("content-desc")=="Website options"))
@@ -100,7 +112,7 @@ def device():
     click_text("App store")
     wait_for(lambda n:has(n,"Install ISPvu"));screenshot("afrosoftware-store")
     # The user deliberately chooses an app. Android checks permission before handing it to Package Installer.
-    click_text("Install ISPvu")
+    tap(store_button("Install ISPvu"))
     click_text("Open settings")
     toggle=wait_for(lambda n:n.get("checkable")=="true" and n.get("package")=="com.android.settings")
     if toggle.get("checked")!="true":tap(toggle)
@@ -109,12 +121,22 @@ def device():
     tap(install_button)
     end=time.monotonic()+50
     while time.monotonic()<end:
-        if "package:" in adb("shell","pm","path",isp):break
+        if isp in adb("shell","pm","list","packages",isp):break
         time.sleep(1)
     assert "package:" in adb("shell","pm","path",isp)
     launch(isp);click_text("Run connection test")
     wait_for(lambda n:has(n,"Test complete"),100)
     wait_for(lambda n:has(n,"Mbps"));screenshot("ispvu-result");print("Passed ISPvu real transfer test",flush=True)
+    launch(store);click_text("App store");tap(store_button("Update AfroSoftware"))
+    confirm=wait_for(lambda n:n.get("text","").lower() in ("install","update") and "packageinstaller" in n.get("package",""),90)
+    tap(confirm)
+    latest=next(app["code"] for app in apps if app["package"]==store)
+    end=time.monotonic()+60
+    while time.monotonic()<end and f"versionCode={latest} " not in adb("shell","dumpsys","package",store):
+        time.sleep(1)
+    assert f"versionCode={latest} " in adb("shell","dumpsys","package",store)
+    launch(store);click_text("App store");store_button("Open ISPvu");screenshot("afrosoftware-store")
+    print("Passed the store's own signed update through Android Package Installer.",flush=True)
     for app in apps:
         pkg=app["package"]
         if pkg in (isp,store):continue
@@ -123,7 +145,7 @@ def device():
             click_text("The listening room");wait_for(lambda n:has(n,"Page 1 of"));wait_for(lambda n:has(n,"Amara"));screenshot("voicepage-reader")
         if pkg=="com.afrosoftware.maildesk":
             wait_for(lambda n:has(n,"Connect a mailbox"));screenshot("maildesk-connect")
-    launch(store);click_text("App store");wait_for(lambda n:has(n,"Open ISPvu"))
+    launch(store);click_text("App store");store_button("Open ISPvu")
     crash=adb("logcat","-b","crash","-d","-t","1500")
     for app in apps:
         assert "Process: "+app["package"]+"," not in crash,app["name"]+" crashed"

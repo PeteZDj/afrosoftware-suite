@@ -38,7 +38,8 @@ public class MainActivity extends Screen {
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.app_icon);mark.setContentDescription("AfroSoftware");
         bar.addView(mark,new LinearLayout.LayoutParams(dp(38),dp(38)));
         siteTab=action(bar,"Website",()->showStore(false));storeTab=action(bar,"App store",()->showStore(true));
-        Button menu=action(bar,"⋮",()->{});menu.setContentDescription("Website options");menu.setOnClickListener(v->options(v));
+        bar.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+        Button menu=action(bar,"⋮",()->{});menu.setMinWidth(0);menu.setMinimumWidth(0);menu.setContentDescription("Website options");menu.setOnClickListener(v->options(v));
         web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
         configureWebsite();
         store=new ScrollView(this);root.addView(store,new LinearLayout.LayoutParams(-1,0,1));
@@ -110,13 +111,21 @@ public class MainActivity extends Screen {
                 catch(Exception empty){found=Collections.emptyList();result="Could not load the app catalog. Check your connection and tap Refresh.";}
             }
             final List<Catalog.App> next=found;final String text=result;
-            runOnUiThread(()->{if(isDestroyed())return;apps=next;loading=false;message=text;if(inStore)render();});
+            runOnUiThread(()->{
+                if(isDestroyed())return;apps=next;loading=false;message=text;
+                for(Catalog.App app:apps)if(app.id.equals(pending)){
+                    PackageInfo info=installed(app.id);
+                    if(info!=null&&info.getLongVersionCode()>=app.code)remember(null);
+                    break;
+                }
+                if(inStore)render();
+            });
         });
     }
     PackageInfo installed(String id){
         try{return getPackageManager().getPackageInfo(id,0);}catch(PackageManager.NameNotFoundException missing){return null;}
     }
-    String size(long bytes){return String.format(Locale.getDefault(),"%.1f MB",bytes/1000000.0);}
+    String size(long bytes){return bytes<1_000_000 ? Math.round(bytes/1000.0)+" KB" : String.format(Locale.getDefault(),"%.1f MB",bytes/1000000.0);}
     void render(){
         shelf.removeAllViews();
         LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);shelf.addView(head);
@@ -128,7 +137,12 @@ public class MainActivity extends Screen {
             LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(14),dp(10),dp(14),dp(10));card.setBackgroundColor(Color.WHITE);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(8),0,0);shelf.addView(card,lp);
-            label(card,app.name,20,true);label(card,app.description,15,false);
+            LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);card.addView(heading);
+            ImageView logo=new ImageView(this);
+            int drawable=getResources().getIdentifier("icon_"+app.id.replace('.','_'),"drawable",getPackageName());
+            logo.setImageResource(drawable==0?R.drawable.app_icon:drawable);
+            LinearLayout.LayoutParams iconBounds=new LinearLayout.LayoutParams(dp(36),dp(36));iconBounds.setMarginEnd(dp(10));
+            heading.addView(logo,iconBounds);label(heading,app.name,20,true);label(card,app.description,15,false);
             PackageInfo info=installed(app.id);boolean current=info!=null&&info.getLongVersionCode()>=app.code;
             label(card,(info==null?"Version "+app.version:("Installed "+info.versionName+(current?"":"  ·  Update "+app.version)))+"  ·  "+size(app.bytes),13,false);
             boolean resume=app.id.equals(pending)&&!current;

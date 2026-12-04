@@ -10,7 +10,11 @@ $payload=[Text.Encoding]::UTF8.GetBytes((@{channel='afrosoftware-android-v1';app
 $key=[Security.Cryptography.CngKey]::Open('AfroSoftware Desktop Suite Release 1')
 $rsa=[Security.Cryptography.RSACng]::new($key)
 try {
-    if($rsa.ExportSubjectPublicKeyInfoPem().Trim() -ne (Get-Content "$PSScriptRoot/../android/src/main/assets/release-public.pem" -Raw).Trim()){throw 'Catalog key mismatch'}
+    $pinned=[Security.Cryptography.RSA]::Create()
+    try {
+        $pinned.ImportFromPem((Get-Content "$PSScriptRoot/../android/src/main/assets/release-public.pem" -Raw))
+        if([Convert]::ToBase64String($rsa.ExportSubjectPublicKeyInfo()) -cne [Convert]::ToBase64String($pinned.ExportSubjectPublicKeyInfo())){throw 'Catalog key mismatch'}
+    } finally {$pinned.Dispose()}
     $sig=$rsa.SignData($payload,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
     $envelope=@{payload=[Convert]::ToBase64String($payload);signature=[Convert]::ToBase64String($sig)} | ConvertTo-Json -Compress
     [IO.File]::WriteAllText($Output+'.new',$envelope)
