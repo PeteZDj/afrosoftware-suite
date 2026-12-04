@@ -76,11 +76,15 @@ def click_text(s,seconds=45):
     tap(wait_for(lambda n:has(n,s),seconds))
 
 def store_button(description):
-    for attempt in range(12):
+    # The store can retain its scroll position on return from Android settings.
+    for attempt in range(14):
         for n in nodes():
             if n.get("content-desc")==description:
                 return n
-        adb("shell","input","swipe","500","1860","500","560","380")
+        if attempt<3:
+            adb("shell","input","swipe","500","560","500","1860","240")
+        else:
+            adb("shell","input","swipe","500","1860","500","560","300")
     raise AssertionError("Missing store button "+description)
 
 def launch(pkg):
@@ -124,10 +128,12 @@ def device():
         if isp in adb("shell","pm","list","packages",isp):break
         time.sleep(1)
     assert "package:" in adb("shell","pm","path",isp)
-    launch(isp);click_text("Run connection test")
+    tap(wait_for(lambda n:n.get("text","").lower()=="done" and "packageinstaller" in n.get("package","")))
+    tap(store_button("Open ISPvu"));click_text("Run connection test")
     wait_for(lambda n:has(n,"Test complete"),100)
     wait_for(lambda n:has(n,"Mbps"));screenshot("ispvu-result");print("Passed ISPvu real transfer test",flush=True)
-    launch(store);click_text("App store");tap(store_button("Update AfroSoftware"))
+    adb("shell","input","keyevent","KEYCODE_BACK")
+    tap(store_button("Update AfroSoftware"))
     confirm=wait_for(lambda n:n.get("text","").lower() in ("install","update") and "packageinstaller" in n.get("package",""),90)
     tap(confirm)
     latest=next(app["code"] for app in apps if app["package"]==store)
@@ -135,6 +141,11 @@ def device():
     while time.monotonic()<end and f"versionCode={latest} " not in adb("shell","dumpsys","package",store):
         time.sleep(1)
     assert f"versionCode={latest} " in adb("shell","dumpsys","package",store)
+    # Updating the foreground store may leave the system install-success screen on top.
+    for n in nodes():
+        if n.get("text","").lower()=="done" and "packageinstaller" in n.get("package",""):
+            tap(n);break
+    adb("shell","input","keyevent","KEYCODE_HOME")
     launch(store);click_text("App store");store_button("Open ISPvu");screenshot("afrosoftware-store")
     print("Passed the store's own signed update through Android Package Installer.",flush=True)
     for app in apps:
