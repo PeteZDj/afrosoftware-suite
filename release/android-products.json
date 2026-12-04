@@ -79,12 +79,12 @@
   {
     "name": "AfroSoftware",
     "package": "com.afrosoftware.suite",
-    "version": "1.0.1",
-    "code": 2,
+    "version": "1.0.2",
+    "code": 3,
     "description": "Browse AfroSoftware and manage your Android apps.",
     "bytes": 5051556,
-    "sha256": "21affed2932e4ac73b4d3b4fc44ce81df484833d33c3e15cc1f403808b44b961",
+    "sha256": "53b06f1bc4d4d8064ac926c243207b3aff6116859092095556518a7314aa03fc",
     "certificate": "07f09b6369c6ee0c1aeee73e74eefe2f0171974c6ddce34b66e863eba457c3cb",
-    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.suite/2/AfroSoftware-1.0.1.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.suite/3/AfroSoftware-1.0.2.apk"
   }
 ]

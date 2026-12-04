@@ -1,6 +1,6 @@
 # AfroSoftware Suite
 
-[Download AfroSoftware for Android](https://afrosoftware.com/downloads/android/AfroSoftware.apk) · [Android releases](https://github.com/PeteZDj/afrosoftware-suite/releases/tag/android-v1.0.1)
+[Download AfroSoftware for Android](https://afrosoftware.com/downloads/android/AfroSoftware.apk) · [Android releases](https://github.com/PeteZDj/afrosoftware-suite/releases/tag/android-v1.0.2)
 
 On Android, **Website** opens the full live AfroSoftware site. **App store** shows the installed and available versions of LifeMan, MailDesk, ISPvu, WorkGrids, DeskSync, VoicePage, Todo LifeMan and AfroSoftware itself. Choose an app to install it. Android asks you to allow this source on the first installation, then shows its own confirmation. The store checks the signed catalog, package identity, version, signing certificate, and APK checksum before opening that prompt.
 

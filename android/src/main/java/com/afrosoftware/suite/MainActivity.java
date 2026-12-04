@@ -174,7 +174,16 @@ public class MainActivity extends Screen {
                     Intent prompt=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     prompt.setClipData(ClipData.newRawUri("Verified APK",uri));
-                    try{message="Confirm "+app.name+" in the Android installer.";render();startActivityForResult(prompt,INSTALL);}
+                    try{
+                        message="Confirm "+app.name+" in the Android installer.";render();
+                        if(getPackageName().equals(app.id)){
+                            // Android replaces this process. The system installer must own its task.
+                            prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(prompt);
+                        }else{
+                            startActivityForResult(prompt,INSTALL);
+                        }
+                    }
                     catch(ActivityNotFoundException e){failed("Android's package installer is unavailable.");}
                 });
             }catch(Exception e){runOnUiThread(()->{if(!isDestroyed())failed("Could not install "+app.name+". "+e.getMessage());});}

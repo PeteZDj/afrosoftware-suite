@@ -31,9 +31,9 @@ def fetch():
     subprocess.run(["openssl","dgst","-sha256","-verify",str(root/"android/src/main/assets/release-public.pem"),"-signature",str(folder/"sig"),str(folder/"payload")],check=True)
     live = json.loads(payload)
     assert live["channel"] == "afrosoftware-android-v1" and live["apps"] == apps
-    with download("https://afrosoftware.com/downloads/android/com.afrosoftware.suite/1/AfroSoftware-1.0.0.apk") as source:
+    with download("https://afrosoftware.com/downloads/android/com.afrosoftware.suite/2/AfroSoftware-1.0.1.apk") as source:
         baseline=source.read(12_000_000)
-    assert hashlib.sha256(baseline).hexdigest()=="9609069223c5d5bb862572c47c8b9395a7e979211af72098bd75c79ffe4e3994"
+    assert hashlib.sha256(baseline).hexdigest()=="21affed2932e4ac73b4d3b4fc44ce81df484833d33c3e15cc1f403808b44b961"
     (folder/"old-store.apk").write_bytes(baseline)
     for app in apps:
         target = folder/(app["package"]+".apk")
@@ -92,7 +92,7 @@ def store_button(description):
 def launch(pkg):
     component=adb("shell","cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER",pkg).splitlines()[-1]
     assert component.startswith(pkg+"/"),"No launch activity for "+pkg
-    print(adb("shell","am","start","-W","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER","-n",component),flush=True)
+    print(adb("shell","am","start","-W","-f","0x10200000","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER","-n",component),flush=True)
     try:
         wait_for(lambda n:n.get("package")==pkg and (n.get("text") or n.get("content-desc")),75)
     except AssertionError:
@@ -124,7 +124,7 @@ def device():
     wait_for(lambda n:n.get("class")=="android.webkit.WebView",50)
     wait_for(lambda n:has(n,"games") and n.get("class") not in ("android.widget.PopupWindow",),65)
     click_text("App store")
-    wait_for(lambda n:has(n,"Install ISPvu"));screenshot("afrosoftware-store")
+    store_button("Install ISPvu");screenshot("afrosoftware-store")
     # The user deliberately chooses an app. Android checks permission before handing it to Package Installer.
     tap(store_button("Install ISPvu"))
     click_text("Open settings")
