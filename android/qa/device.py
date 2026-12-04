@@ -18,8 +18,13 @@ store = "com.afrosoftware.suite"
 isp = "com.afrosoftware.ispvu"
 voice = "com.afrosoftware.voicepage"
 
+def download(url):
+    request=urllib.request.Request(url,headers={"User-Agent":"AfroSoftware-Android-QA/1.0 (+https://afrosoftware.com/software)"})
+    return urllib.request.urlopen(request,timeout=90)
+
 def fetch():
-    manifest = json.load(urllib.request.urlopen("https://afrosoftware.com/downloads/android/catalog.json", timeout=45))
+    with download("https://afrosoftware.com/downloads/android/catalog.json") as source:
+        manifest=json.load(source)
     payload = base64.b64decode(manifest["payload"], validate=True)
     (folder/"payload").write_bytes(payload)
     (folder/"sig").write_bytes(base64.b64decode(manifest["signature"], validate=True))
@@ -28,7 +33,7 @@ def fetch():
     assert live["channel"] == "afrosoftware-android-v1" and live["apps"] == apps
     for app in apps:
         target = folder/(app["package"]+".apk")
-        with urllib.request.urlopen(app["url"],timeout=90) as src, target.open("wb") as out:
+        with download(app["url"]) as src, target.open("wb") as out:
             while data := src.read(1024*1024):
                 out.write(data)
         with target.open("rb") as data:
@@ -77,6 +82,11 @@ def install(pkg):
     result=adb("install","-r",str(folder/(pkg+".apk")),timeout=180)
     assert "Success" in result,result
 
+def screenshot(name):
+    out=Path("android-device-screens")
+    out.mkdir(exist_ok=True)
+    (out/(name+".png")).write_bytes(subprocess.check_output(["adb","exec-out","screencap","-p"]))
+
 def device():
     adb("shell","wm","size","1080x2200")
     adb("shell","wm","density","300")
@@ -88,6 +98,7 @@ def device():
     wait_for(lambda n:n.get("class")=="android.webkit.WebView",50)
     wait_for(lambda n:has(n,"games") and n.get("class") not in ("android.widget.PopupWindow",),65)
     click_text("App store")
+    wait_for(lambda n:has(n,"Install ISPvu"));screenshot("afrosoftware-store")
     # The user deliberately chooses an app. Android checks permission before handing it to Package Installer.
     click_text("Install ISPvu")
     click_text("Open settings")
@@ -103,15 +114,15 @@ def device():
     assert "package:" in adb("shell","pm","path",isp)
     launch(isp);click_text("Run connection test")
     wait_for(lambda n:has(n,"Test complete"),100)
-    wait_for(lambda n:has(n,"Mbps"));print("Passed ISPvu real transfer test",flush=True)
+    wait_for(lambda n:has(n,"Mbps"));screenshot("ispvu-result");print("Passed ISPvu real transfer test",flush=True)
     for app in apps:
         pkg=app["package"]
         if pkg in (isp,store):continue
         install(pkg);launch(pkg)
         if pkg==voice:
-            click_text("The listening room");wait_for(lambda n:has(n,"Page 1 of"));wait_for(lambda n:has(n,"Amara"))
+            click_text("The listening room");wait_for(lambda n:has(n,"Page 1 of"));wait_for(lambda n:has(n,"Amara"));screenshot("voicepage-reader")
         if pkg=="com.afrosoftware.maildesk":
-            wait_for(lambda n:has(n,"Connect a mailbox"))
+            wait_for(lambda n:has(n,"Connect a mailbox"));screenshot("maildesk-connect")
     launch(store);click_text("App store");wait_for(lambda n:has(n,"Open ISPvu"))
     crash=adb("logcat","-b","crash","-d","-t","1500")
     for app in apps:

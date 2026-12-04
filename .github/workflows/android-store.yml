@@ -21,3 +21,9 @@ jobs:
           target: google_apis
           disable-animations: true
           script: python3 android/qa/device.py device "$RUNNER_TEMP/apks"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: android-device-screens
+          path: android-device-screens
+          if-no-files-found: ignore
