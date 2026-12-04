@@ -78,14 +78,16 @@ def click_text(s,seconds=45):
 def store_button(description):
     # The store can retain its scroll position on return from Android settings.
     for attempt in range(14):
-        for n in nodes():
+        visible=nodes()
+        for n in visible:
             if n.get("content-desc")==description:
                 return n
         if attempt<3:
             adb("shell","input","swipe","500","560","500","1860","240")
         else:
             adb("shell","input","swipe","500","1860","500","560","300")
-    raise AssertionError("Missing store button "+description)
+    screenshot("missing-store-card")
+    raise AssertionError("Missing store button "+description+"; visible: "+str([(n.get("text"),n.get("content-desc")) for n in visible if n.get("text") or n.get("content-desc")]))
 
 def launch(pkg):
     component=adb("shell","cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER",pkg).splitlines()[-1]
@@ -140,7 +142,9 @@ def device():
     tap(store_button("Open ISPvu"));click_text("Run connection test")
     wait_for(lambda n:has(n,"Test complete"),100)
     wait_for(lambda n:has(n,"Mbps"));screenshot("ispvu-result");print("Passed ISPvu real transfer test",flush=True)
-    adb("shell","input","keyevent","KEYCODE_BACK")
+    adb("shell","input","keyevent","KEYCODE_HOME")
+    launch(store)
+    tap(wait_for(lambda n:n.get("class")=="android.widget.Button" and n.get("text","").lower()=="app store"))
     tap(store_button("Update AfroSoftware"))
     confirm=wait_for(lambda n:n.get("text","").lower() in ("install","update") and "packageinstaller" in n.get("package",""),90)
     tap(confirm)
