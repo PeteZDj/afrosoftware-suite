@@ -3,7 +3,7 @@
 {"id":"lifeman","name":"LifeMan Desktop","version":"1.1.0","url":"https://lifeman.xyz/downloads/LifeMan-Desktop-Setup.exe","executable":"LifeMan-Desktop.exe","description":"Notes, tasks, maps and your daily workspace."},
 {"id":"maildesk","name":"MailDesk","version":"0.2.0","url":"https://afrosoftware.com/downloads/maildesk/MailDesk-Setup-0.2.0.exe","executable":"MailDesk.exe","description":"Manage mailboxes and read your mail."},
 {"id":"ispvu","name":"ISPvu","version":"0.3.1","url":"https://github.com/PeteZDj/ispvu/releases/download/v0.3.1/ISPvu-win-x64-Setup.exe","executable":"Ispvu.Desktop.exe","description":"Monitor your internet connection."},
-{"id":"workgrids","name":"WorkGrids","version":"1.5.0","url":"https://workgrids.xyz/downloads/WorkGrids-Setup-1.5.0.exe","executable":"WorkGridsAgent.exe","description":"Track time and manage your workspaces."},
+{"id":"workgrids","name":"WorkGrids","version":"1.5.1","url":"https://workgrids.xyz/downloads/WorkGrids-Setup-1.5.1.exe","executable":"WorkGridsAgent.exe","description":"Track time and manage your workspaces."},
 {"id":"desksync","name":"DeskSync","version":"0.3.4","url":"https://github.com/PeteZDj/desksync/releases/download/v0.3.4/Desksync-Setup-0.3.4-win-x64.exe","executable":"Desksync.exe","description":"Sync selected folders across your devices."},
 {"id":"voicepage","name":"VoicePage","version":"4.8.4","url":"https://afrosoftware.com/downloads/voicepage/4.8.4/VoicePage%20Setup.exe","executable":"VoicePage.exe","description":"Read your books with local narration."}
 ]
