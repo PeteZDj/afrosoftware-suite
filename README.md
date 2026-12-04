@@ -4,6 +4,22 @@
 
 On Android, **Website** opens the full live AfroSoftware site. **App store** shows the installed and available versions of LifeMan, MailDesk, ISPvu, WorkGrids, DeskSync, VoicePage, Todo LifeMan and AfroSoftware itself. Choose an app to install it. Android asks you to allow this source on the first installation, then shows its own confirmation. The store checks the signed catalog, package identity, version, signing certificate, and APK checksum before opening that prompt.
 
+## Getting started on Android
+
+1. Open the [AfroSoftware APK](https://afrosoftware.com/downloads/android/AfroSoftware.apk) on a phone running Android 9 or later and confirm installation.
+2. Open **AfroSoftware**. Use **Website** to browse or tap **App store** and choose **Install** beside the app you want. On the first install from the store, enable **Allow from this source**, then return to AfroSoftware.
+3. Tap **Open** to launch an installed app. On later visits, **Update** appears when a newer release is available. AfroSoftware itself updates the same way.
+
+| Android app | What you can do |
+| --- | --- |
+| LifeMan | Open your full LifeMan workspace. |
+| Todo LifeMan | Work from the dedicated task view. |
+| MailDesk | Read IMAP mail, compose a message, and reply through SMTP. |
+| ISPvu | Measure download, upload, latency and jitter, then share a result. |
+| WorkGrids | Access your WorkGrids workspace from your phone. |
+| DeskSync | Pair your phone and manage synced files. |
+| VoicePage | Import books, listen to EPUB or text, and turn PDF pages. |
+
 The [Android project](android) builds with JDK 17 and Android SDK 36. Run `gradlew assembleRelease` inside that directory. The [release tools](release) sign new builds, stage versioned APKs, and publish the catalog. Installed apps keep their original Android signing identities. After staging a new AfroSoftware release, refresh the public `downloads/android/AfroSoftware.apk` link to the same signed bytes. Run the [device checks](.github/workflows/android-store.yml) against the published catalog.
 
 ## Windows
