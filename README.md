@@ -6,6 +6,8 @@ On Android, **Website** opens the full live AfroSoftware site. **App store** sho
 
 ## Getting started on Android
 
+<img src="docs/android-store.png" width="320" alt="The Android store showing installed and available AfroSoftware apps">
+
 1. Open the [AfroSoftware APK](https://afrosoftware.com/downloads/android/AfroSoftware.apk) on a phone running Android 9 or later and confirm installation.
 2. Open **AfroSoftware**. Use **Website** to browse or tap **App store** and choose **Install** beside the app you want. On the first install from the store, enable **Allow from this source**, then return to AfroSoftware.
 3. Tap **Open** to launch an installed app. On later visits, **Update** appears when a newer release is available. AfroSoftware itself updates the same way.
