@@ -19,6 +19,7 @@ import java.util.concurrent.*;
 public class MainActivity extends Screen {
     static final String SITE="https://afrosoftware.com/";
     static final int FILE=54, SOURCE=55, INSTALL=56;
+    static final String DESKSYNC="com.afrosoftware.desksync";
     final ExecutorService worker=Executors.newSingleThreadExecutor();
     Catalog catalog;
     List<Catalog.App> apps=Collections.emptyList();
@@ -31,6 +32,7 @@ public class MainActivity extends Screen {
     ValueCallback<Uri[]> selection;
     String pending;
     boolean inStore,busy,loading;
+    boolean updatesOnly;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);setup();catalog=new Catalog(this);
         bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setBackgroundColor(Color.WHITE);
@@ -105,7 +107,7 @@ public class MainActivity extends Screen {
         if(loading||busy)return;loading=true;
         worker.submit(()->{
             List<Catalog.App> found;String result;
-            try{found=catalog.refresh();result="Apps and updates from AfroSoftware.";}
+            try{found=catalog.refresh();result="Signed catalog checked at "+android.text.format.DateFormat.getTimeFormat(this).format(new Date())+".";}
             catch(Exception network){
                 try{found=catalog.cached();result="Showing the last verified catalog. Reconnect to download apps.";}
                 catch(Exception empty){found=Collections.emptyList();result="Could not load the app catalog. Check your connection and tap Refresh.";}
@@ -132,8 +134,17 @@ public class MainActivity extends Screen {
         TextView title=label(head,"App store",29,true);title.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         reload=action(head,"Refresh",this::refresh);reload.setEnabled(!busy&&!loading);
         status=label(shelf,message,14,false);
+        LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);shelf.addView(controls);
+        CheckBox updates=new CheckBox(this);updates.setText("Updates only");updates.setChecked(updatesOnly);controls.addView(updates);
+        updates.setOnCheckedChangeListener((button,checked)->{updatesOnly=checked;render();});
+        Intent sync=getPackageManager().getLaunchIntentForPackage(DESKSYNC);
+        if(sync!=null)action(controls,"Open DeskSync",()->startActivity(sync));
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);shelf.addView(progress);progress.setVisibility(busy?View.VISIBLE:View.GONE);
+        int visible=0;
         for(Catalog.App app:apps){
+            PackageInfo info=installed(app.id);boolean current=info!=null&&info.getLongVersionCode()>=app.code;
+            if(updatesOnly && (info==null||current))continue;
+            visible++;
             LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(14),dp(10),dp(14),dp(10));card.setBackgroundColor(Color.WHITE);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(8),0,0);shelf.addView(card,lp);
@@ -143,7 +154,6 @@ public class MainActivity extends Screen {
             logo.setImageResource(drawable==0?R.drawable.app_icon:drawable);
             LinearLayout.LayoutParams iconBounds=new LinearLayout.LayoutParams(dp(36),dp(36));iconBounds.setMarginEnd(dp(10));
             heading.addView(logo,iconBounds);label(heading,app.name,20,true);label(card,app.description,15,false);
-            PackageInfo info=installed(app.id);boolean current=info!=null&&info.getLongVersionCode()>=app.code;
             label(card,(info==null?"Version "+app.version:("Installed "+info.versionName+(current?"":"  ·  Update "+app.version)))+"  ·  "+size(app.bytes),13,false);
             boolean resume=app.id.equals(pending)&&!current;
             String button=current?(app.id.equals(getPackageName())?"Up to date":"Open"):(resume?"Continue installation":info==null?"Install":"Update");
@@ -151,6 +161,12 @@ public class MainActivity extends Screen {
                 if(current){Intent open=getPackageManager().getLaunchIntentForPackage(app.id);if(open!=null)startActivity(open);else notice("This package has no launcher.");}
                 else install(app);
             });b.setContentDescription(button+" "+app.name);b.setEnabled(!busy && !(current&&app.id.equals(getPackageName())));
+        }
+        if(updatesOnly && visible==0 && !loading)label(shelf,"No installed apps have an update in the current catalog.",14,false);
+        if(!updatesOnly){
+            label(shelf,"Web apps",20,true);
+            action(shelf,"Open Foodlog",()->external(Uri.parse("https://foodlog.xyz/app")));
+            action(shelf,"Open Todo LifeMan",()->external(Uri.parse("https://todo.lifeman.xyz/everything")));
         }
     }
     void remember(String id){pending=id;getPreferences(0).edit().putString("pending",id).apply();}

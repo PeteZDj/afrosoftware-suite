@@ -56,10 +56,10 @@ public static class ReleaseChannel
         }finally{File.Delete(tmp);}
     }
     public static Process? Install(string path) => Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
-    public static async Task<bool> CheckSelf(Form owner,string id,Version running,bool manual,CancellationToken token)
+    public static async Task<bool> CheckSelf(Form owner,string id,Version running,bool manual,CancellationToken token,Product[]? catalog=null)
     {
         try {
-            var product=(await Read(token)).Single(p=>p.Id==id);
+            var product=(catalog??await Read(token)).Single(p=>p.Id==id);
             if(Version.Parse(product.Version)<=new Version(running.Major,running.Minor,Math.Max(0,running.Build))){
                 if(manual)MessageBox.Show(owner,"You're up to date.",product.Name); return false;
             }

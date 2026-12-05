@@ -2,12 +2,13 @@ plugins { id 'com.android.application' version '8.12.0' }
 android {
     namespace 'com.afrosoftware.suite'
     compileSdk 36
+    buildToolsVersion '36.0.0'
     defaultConfig {
         applicationId 'com.afrosoftware.suite'
         minSdk 28
         targetSdk 35
-        versionCode 3
-        versionName '1.0.2'
+        versionCode 4
+        versionName '1.0.3'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

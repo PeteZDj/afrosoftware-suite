@@ -3,16 +3,21 @@ param(
     [Parameter(Mandatory)][string]$ExpectedPackage,
     [Parameter(Mandatory)][string]$Name,
     [Parameter(Mandatory)][string]$Description,
-    [Parameter(Mandatory)][string]$AndroidDownloadRoot
+    [Parameter(Mandatory)][string]$AndroidDownloadRoot,
+    [ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ExpectedCertificate,
+    [string]$BuildTools = (Join-Path $env:LOCALAPPDATA 'Android/Sdk/build-tools/36.0.0')
 )
 $ErrorActionPreference='Stop'
-$bt=Join-Path $env:LOCALAPPDATA 'Android/Sdk/build-tools/36.0.0'
+$bt=$BuildTools
 $file=Get-Item -LiteralPath $Apk
 $verified=& "$bt/apksigner.bat" verify --print-certs $file.FullName
 if($LASTEXITCODE){throw "APK signature verification failed for $Name"}
 $cert=@($verified | Select-String '^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})$')
 if($cert.Count -ne 1){throw "Expected one APK signer for $Name"}
 $signer=$cert[0].Matches[0].Groups[1].Value.ToLowerInvariant()
+if($ExpectedCertificate -and $signer -ine $ExpectedCertificate){
+    throw "The Android package does not use the approved release certificate for $Name"
+}
 $badging=& "$bt/aapt.exe" dump badging $file.FullName
 if($LASTEXITCODE){throw "Cannot read APK for $Name"}
 $pkg=($badging|Select-String "^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'").Matches
