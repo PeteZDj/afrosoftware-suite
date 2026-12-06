@@ -203,9 +203,10 @@ def device():
         time.sleep(1)
     assert "package:" in adb("shell","pm","path",isp)
     # Returning a result can dismiss the installer immediately on some Android versions.
-    tap(wait_for(lambda n: n.get("content-desc") == "Open ISPvu" or
-                 (n.get("text","").lower() == "done" and "packageinstaller" in n.get("package",""))))
-    if any(n.get("content-desc") == "Open ISPvu" for n in nodes()):
+    next_action = wait_for(lambda n: n.get("content-desc") == "Open ISPvu" or
+                           (n.get("text","").lower() == "done" and "packageinstaller" in n.get("package","")))
+    tap(next_action)
+    if next_action.get("content-desc") != "Open ISPvu":
         tap(store_button("Open ISPvu"))
     click_text("Run connection test")
     wait_for(lambda n:has(n,"Test complete"),100)
