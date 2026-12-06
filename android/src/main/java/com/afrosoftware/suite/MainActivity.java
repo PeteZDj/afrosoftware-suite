@@ -188,7 +188,14 @@ public class MainActivity extends Screen {
         status=label(shelf,message,14,false);
         EditText search=new EditText(this);search.setSingleLine();search.setHint("Search the app catalog");search.setText(searchText);shelf.addView(search);
         search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-        search.setOnEditorActionListener((v,actionId,event)->{searchText=search.getText().toString().trim();render();return true;});
+        search.setOnEditorActionListener((v,actionId,event)->{
+            searchText=search.getText().toString().trim();
+            android.view.inputmethod.InputMethodManager keyboard=getSystemService(android.view.inputmethod.InputMethodManager.class);
+            if(keyboard!=null)keyboard.hideSoftInputFromWindow(v.getWindowToken(),0);
+            v.clearFocus();
+            render();
+            return true;
+        });
         HorizontalScrollView filters=new HorizontalScrollView(this);filters.setHorizontalScrollBarEnabled(false);shelf.addView(filters);
         LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);filters.addView(controls);
         action(controls,"All apps",()->{ updatesOnly=downloadedOnly=installedOnly=false;searchText="";render();});
