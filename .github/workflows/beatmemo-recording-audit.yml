@@ -17,9 +17,9 @@ jobs:
       - name: Fetch and verify the two signed BeatMemo APKs
         run: |
           mkdir -p app/build/outputs/apk/localTest
-          curl -fsS --retry 3 https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo.sync/7/BeatMemo-1.2.3.apk -o app/build/outputs/apk/localTest/app-localTest.apk
+          curl -fsS --retry 3 https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo.sync/8/BeatMemo-1.2.4.apk -o app/build/outputs/apk/localTest/app-localTest.apk
           curl -fsS --retry 3 https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo.sync/3/BeatMemo-1.1.3.apk -o prior.apk
-          echo '9d76b34b46eba91a59183188e85a7c996b2ab611f57d2d858ffb2bb6054d45b6  app/build/outputs/apk/localTest/app-localTest.apk' | sha256sum --check
+          echo 'caf8d76075a19c740f651fed75f01dcb51df1c525b495575cb91b06c30182b91  app/build/outputs/apk/localTest/app-localTest.apk' | sha256sum --check
           echo '2a3dc353aa3bba194a3fb115c866ffb2e3516bf8088d4b9e5f365e5a9022b456  prior.apk' | sha256sum --check
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
