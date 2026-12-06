@@ -17,18 +17,22 @@ jobs:
     timeout-minutes: 32
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Prepare Android build tools
+        run: |
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)
+            "${sdkmanager:?Android SDK manager is missing}" "build-tools;36.0.0"
+          fi
       - name: Fetch verified release APKs
-        if: matrix.check == 'applications'
+        env:
+          QA_CHECK: ${{ matrix.check }}
         run: |
           mkdir -p "$RUNNER_TEMP/apks"
-          sdkmanager "build-tools;36.0.0" >/dev/null
-          python3 android/qa/device.py fetch "$RUNNER_TEMP/apks"
-      - name: Fetch verified Suite and installer fixtures
-        if: matrix.check == 'device'
-        run: |
-          mkdir -p "$RUNNER_TEMP/apks"
-          sdkmanager "build-tools;36.0.0" >/dev/null
-          python3 android/qa/device.py fetch "$RUNNER_TEMP/apks" com.afrosoftware.suite com.afrosoftware.desksync com.afrosoftware.ispvu
+          packages=()
+          if [[ "$QA_CHECK" == device ]]; then
+            packages=(com.afrosoftware.suite com.afrosoftware.desksync com.afrosoftware.ispvu)
+          fi
+          python3 android/qa/device.py fetch "$RUNNER_TEMP/apks" "${packages[@]}"
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d

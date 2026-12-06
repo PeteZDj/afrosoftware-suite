@@ -260,10 +260,12 @@ public class MainActivity extends Screen {
             LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);card.addView(heading);
             ImageView logo=new ImageView(this);
             int drawable=getResources().getIdentifier("icon_"+app.id.replace('.','_'),"drawable",getPackageName());
-            if (info != null && info.applicationInfo != null) {
+            if (drawable != 0) {
+                logo.setImageResource(drawable);
+            } else if (info != null && info.applicationInfo != null) {
                 logo.setImageDrawable(info.applicationInfo.loadIcon(getPackageManager()));
             } else {
-                logo.setImageResource(drawable==0?R.drawable.app_icon:drawable);
+                logo.setImageResource(R.drawable.app_icon);
             }
             LinearLayout.LayoutParams iconBounds=new LinearLayout.LayoutParams(dp(36),dp(36));iconBounds.setMarginEnd(dp(10));
             heading.addView(logo,iconBounds);label(heading,app.name,20,true);label(card,app.description,15,false);

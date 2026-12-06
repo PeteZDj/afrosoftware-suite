@@ -101,6 +101,9 @@ public final class UpdateJob extends JobService {
                 try {
                     if (!catalog.isDownloaded(app)) catalog.download(app, percent -> {});
                     ready.add(app.id + ":" + app.code + ":" + app.hash);
+                } catch (InterruptedException canceled) {
+                    Thread.currentThread().interrupt();
+                    return false;
                 } catch (Exception unavailable) {
                     Log.w("AfroSoftwareUpdates", "Could not stage " + app.id + " " + app.version, unavailable);
                     retry = true;
