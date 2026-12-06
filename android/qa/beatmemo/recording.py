@@ -20,11 +20,16 @@ def wait_for(label):
         except (subprocess.SubprocessError, ET.ParseError):
             continue
         seen = []
+        candidates = []
         for node in view.iter("node"):
             labels = (node.get("text"), node.get("content-desc"))
             seen.extend(value for value in labels if value)
             if any(value and (value == label or value.startswith(label + " ·")) for value in labels):
-                return node
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+                if x1 < x2 and y1 < y2:
+                    candidates.append(node)
+        if candidates:
+            return max(candidates, key=lambda node: node.get("clickable") == "true")
         time.sleep(1)
     raise AssertionError(f"Missing {label!r}. Visible labels: {seen}")
 
@@ -32,6 +37,7 @@ def wait_for(label):
 def tap(label):
     node = wait_for(label)
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+    print(f"Tap {label!r} on {node.attrib['class']} at {(x1, y1, x2, y2)}", flush=True)
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
 
@@ -61,10 +67,16 @@ for name in files:
     assert len(pcm) > 44 and struct.unpack_from("<I", pcm, 40)[0] == len(pcm) - 44
 tap("Open studio")
 tap("Add from library")
+wait_for("Add from your library")
 tap("Ember melody")
 wait_for("2 clips")
 tap("Add marker")
+wait_for("Marker label")
+adb("shell", "input", "text", "Studio%smarker")
+if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
 tap("Save")
+wait_for("Studio marker")
 tap("Play mix")
 wait_for("Pause")
 tap("Pause")
