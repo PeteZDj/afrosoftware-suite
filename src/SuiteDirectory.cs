@@ -20,10 +20,14 @@ internal sealed partial class SuiteWindow
     int logoPage;
     SuiteAccountWindow? account;
     SuiteProfile? profile;
+    SuiteProfile? lifeManProfile;
+    SuiteProfile? displayedProfile;
+    bool displayedFromLifeMan;
     readonly ProfileButton profileButton = new() { Size = new Size(42, 42), Cursor = Cursors.Hand };
     readonly WebView2 accountProbe = new() { Visible = false, Size = new Size(1, 1), TabStop = false };
     CoreWebView2? profileWeb;
     DateTime lastProfileCheck;
+    bool readingLifeManProfile;
     int profileRevision;
     int RowWidth => Math.Max(560, cards.ClientSize.Width - 58);
 
@@ -52,8 +56,8 @@ internal sealed partial class SuiteWindow
         }
         top.Resize += (_, _) => PositionHeader();
         PositionHeader();
-        Shown += async (_, _) => await InitializeProfileProbe();
-        Activated += (_, _) => CheckProfile();
+        Shown += async (_, _) => { RefreshLifeManProfile(); await InitializeProfileProbe(); };
+        Activated += (_, _) => { CheckProfile(); RefreshLifeManProfile(); };
         Controls.Add(directoryBar);
         PaintTabs();
     }
@@ -99,13 +103,38 @@ internal sealed partial class SuiteWindow
         catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException) { }
     }
 
-    async void SetProfile(SuiteProfile? next)
+    void SetProfile(SuiteProfile? next)
     {
         if (IsDisposed || profile == next) return;
         profile = next;
+        PaintProfile();
+    }
+
+    async void RefreshLifeManProfile()
+    {
+        if (IsDisposed || readingLifeManProfile) return;
+        readingLifeManProfile = true;
+        try
+        {
+            lifeManProfile = await LifeManDisplayProfile.Read(life.Token);
+            if (!IsDisposed) PaintProfile();
+        }
+        catch (OperationCanceledException) when (life.IsCancellationRequested) { }
+        finally { readingLifeManProfile = false; }
+    }
+
+    async void PaintProfile()
+    {
+        var next = profile ?? lifeManProfile;
+        bool fromLifeMan = profile is null && next is not null;
+        if (displayedProfile == next && displayedFromLifeMan == fromLifeMan) return;
+        displayedProfile = next;
+        displayedFromLifeMan = fromLifeMan;
         var revision = ++profileRevision;
         profileButton.SetIdentity(next);
-        locations.SetToolTip(profileButton, next?.Email is { Length: > 0 } email ? email : next?.Name ?? "Sign in to AfroSoftware");
+        if (fromLifeMan) profileButton.AccessibleName = "LifeMan Google profile · Sign in to AfroSoftware Suite";
+        locations.SetToolTip(profileButton, fromLifeMan ? "LifeMan Google profile · Suite signed out" :
+            next?.Email is { Length: > 0 } email ? email : next?.Name ?? "Sign in to AfroSoftware");
         if (section == SuiteSection.Account) RenderAccount();
         if (next?.Picture is null) return;
         try
@@ -293,7 +322,9 @@ internal sealed partial class SuiteWindow
         footer.Text = "AfroSoftware Workspace";
         var panel = Card(RowWidth, 230);
         panel.Controls.Add(CardTitle(profile is null ? "AfroSoftware account" : profile.Name, 17, 16));
-        panel.Controls.Add(new Label { Text = profile?.Email is { Length: > 0 } email ? email : "Sign in to show your Google profile picture and open your workspaces.", AutoSize = true, Location = new Point(18, 47) });
+        panel.Controls.Add(new Label { Text = profile?.Email is { Length: > 0 } email ? email : lifeManProfile is not null ?
+            "Showing your LifeMan Google photo. Sign in to connect your AfroSoftware account." :
+            "Sign in to show your Google profile picture and open your workspaces.", AutoSize = true, Location = new Point(18, 47) });
         var signIn = new Button { Text = profile is null ? "Sign in" : "Open account", Size = new Size(120, 35), Location = new Point(18, 76) };
         StyleButton(signIn, true);
         signIn.Click += (_, _) =>

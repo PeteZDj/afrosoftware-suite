@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
-    <AssemblyName>AfroSoftware-Suite</AssemblyName><Version>1.1.1</Version>
+    <AssemblyName>AfroSoftware-Suite</AssemblyName><Version>1.1.2</Version>
     <Company>AfroSoftware</Company><Product>AfroSoftware Suite</Product>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><ApplicationIcon>suite.ico</ApplicationIcon>
