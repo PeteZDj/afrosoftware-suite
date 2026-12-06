@@ -300,6 +300,25 @@
     ]
   },
   {
+    "package": "com.afrosoftware.beatmemo.sync",
+    "version": "1.3.1",
+    "code": 10,
+    "minSdk": 26,
+    "bytes": 85618609,
+    "sha256": "a67405d199d78186c46358ba0d520e75517e5376ee32784286e23ce92d35a379",
+    "certificate": "8742888ca75172e0633f655700156bb2853b478e9ac08881b4deac7e115a45ab",
+    "name": "BeatMemo Sync",
+    "description": "Record and sync music notebooks. Edit grids, hot cues, loops and multi-track mixes.",
+    "site": "https://beatmemo.afrosoftware.com/",
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo.sync/10/BeatMemo-1.3.1.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ]
+  },
+  {
     "package": "com.afrosoftware.beatmemo",
     "version": "1.1.0",
     "code": 2,
@@ -307,7 +326,7 @@
     "bytes": 85565188,
     "sha256": "b6f70fcdd63783cf9d109fc0ce0ae5c5757d3a98cbac79b02ee41f8523fca644",
     "certificate": "7592e3c431832e5108128544e472edaa1389a46bd524bc184dc268170a4417b7",
-    "name": "BeatMemo",
+    "name": "BeatMemo (legacy)",
     "description": "Record ideas, practice with the metronome and sync your music notebooks.",
     "site": "https://beatmemo.afrosoftware.com/",
     "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo/2/BeatMemo.apk",
