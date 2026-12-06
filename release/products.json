@@ -1,5 +1,5 @@
 [
-{"id":"suite","name":"AfroSoftware Suite","version":"1.0.0","url":"https://afrosoftware.com/downloads/suite/AfroSoftware-Suite-Setup.exe","executable":"AfroSoftware-Suite.exe","description":"Manage your Windows software."},
+{"id":"suite","name":"AfroSoftware Suite","version":"1.0.2","url":"https://afrosoftware.com/downloads/suite/AfroSoftware-Suite-Setup-1.0.2.exe","executable":"AfroSoftware-Suite.exe","description":"Manage your Windows software."},
 {"id":"lifeman","name":"LifeMan Desktop","version":"1.1.0","url":"https://lifeman.xyz/downloads/LifeMan-Desktop-Setup.exe","executable":"LifeMan-Desktop.exe","description":"Notes, tasks, maps and your daily workspace."},
 {"id":"maildesk","name":"MailDesk","version":"0.2.0","url":"https://afrosoftware.com/downloads/maildesk/MailDesk-Setup-0.2.0.exe","executable":"MailDesk.exe","description":"Manage mailboxes and read your mail."},
 {"id":"ispvu","name":"ISPvu","version":"0.3.1","url":"https://github.com/PeteZDj/ispvu/releases/download/v0.3.1/ISPvu-win-x64-Setup.exe","executable":"Ispvu.Desktop.exe","description":"Monitor your internet connection."},
