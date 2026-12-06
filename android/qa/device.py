@@ -226,11 +226,16 @@ def device():
     assert "Running job" in adb("shell", "cmd", "jobscheduler", "run", "-f", store, "120")
     end = time.monotonic() + 180
     while time.monotonic() < end:
-        log = adb("shell", "dumpsys", "notification")
+        try:
+            log = adb("shell", "dumpsys", "-t", "5", "notification", timeout=8)
+        except subprocess.SubprocessError:
+            time.sleep(3)
+            continue
         if "pkg=" + store in log and "channel=app_updates" in log:
             break
         time.sleep(3)
     else:
+        print(adb("logcat", "-d", "-s", "AfroSoftwareUpdates")[-4000:], flush=True)
         raise AssertionError("Background download did not post the update notification")
     adb("shell", "am", "start", "-a", store + ".OPEN_UPDATES", "-n", store + "/.MainActivity")
     button = store_button("Update DeskSync")
