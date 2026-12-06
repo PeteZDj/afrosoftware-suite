@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 import time
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 folder = Path(sys.argv[1])
 key = Path("android/src/main/assets/release-public.pem")
@@ -25,9 +25,19 @@ apps = catalog["apps"]
 
 
 def fetch(release, path):
-    with urlopen(release["url"], timeout=90) as stream, path.open("wb") as out:
-        while block := stream.read(1024 * 1024):
-            out.write(block)
+    request = Request(release["url"], headers={
+        "User-Agent": "AfroSoftware-Android-QA/1.0 (+https://afrosoftware.com/software)",
+    })
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=90) as stream, path.open("wb") as out:
+                while block := stream.read(1024 * 1024):
+                    out.write(block)
+            break
+        except OSError as error:
+            if attempt == 2:
+                raise OSError(f"Could not fetch {release['url']}: {error}") from error
+            time.sleep(2 ** attempt)
     with path.open("rb") as apk:
         assert hashlib.file_digest(apk, "sha256").hexdigest() == release["sha256"], release["url"]
     if "bytes" in release:
