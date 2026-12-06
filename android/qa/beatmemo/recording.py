@@ -34,9 +34,19 @@ def wait_for(label):
     raise AssertionError(f"Missing {label!r}. Visible labels: {seen}")
 
 
-def tap(label):
+def tap(label, scroll_sheet=False):
     node = wait_for(label)
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+    if scroll_sheet:
+        width, height = map(int, re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size")).groups())
+        for _ in range(3):
+            if y2 - y1 >= 24 and y2 <= height - 24:
+                break
+            x = str(width // 4)
+            adb("shell", "input", "swipe", x, str(height - 70), x, str(height - 260), "350")
+            node = wait_for(label)
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+        assert y2 - y1 >= 24, f"{label!r} is clipped after scrolling: {(x1, y1, x2, y2)}"
     print(f"Tap {label!r} on {node.attrib['class']} at {(x1, y1, x2, y2)}", flush=True)
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
@@ -80,7 +90,7 @@ for name in files:
 tap("Open studio")
 tap("Add from library")
 wait_for("Add from your library")
-tap("Ember melody")
+tap("Ember melody", scroll_sheet=True)
 wait_for("2 clips")
 tap("Add marker")
 wait_for("Marker label")
