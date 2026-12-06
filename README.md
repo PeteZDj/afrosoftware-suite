@@ -1,16 +1,18 @@
 # AfroSoftware Suite
 
-[Download AfroSoftware for Android](https://afrosoftware.com/downloads/android/AfroSoftware.apk) · [Android releases](https://github.com/PeteZDj/afrosoftware-suite/releases/tag/android-v1.0.2)
+[Download AfroSoftware for Android](https://afrosoftware.com/downloads/android/AfroSoftware.apk) · [Releases](https://github.com/PeteZDj/afrosoftware-suite/releases)
 
-On Android, **Website** opens the full live AfroSoftware site. **App store** shows the installed and available versions of LifeMan, MailDesk, ISPvu, WorkGrids, DeskSync, VoicePage, Todo LifeMan and AfroSoftware itself. Choose an app to install it. Android asks you to allow this source on the first installation, then shows its own confirmation. The store checks the signed catalog, package identity, version, signing certificate, and APK checksum before opening that prompt.
+The **App store** shows installed and available versions from the signed [Android catalog](https://afrosoftware.com/downloads/android/catalog.json). Search by name or use **Installed**, **Updates** and **Downloads**. The Suite verifies the catalog signature and each APK’s package, version, certificate, checksum and size.
 
 ## Getting started on Android
 
 <img src="docs/android-store.png" width="320" alt="The Android store showing installed and available AfroSoftware apps">
 
 1. Open the [AfroSoftware APK](https://afrosoftware.com/downloads/android/AfroSoftware.apk) on a phone running Android 9 or later and confirm installation.
-2. Open **AfroSoftware**. Use **Website** to browse or tap **App store** and choose **Install** beside the app you want. On the first install from the store, enable **Allow from this source**, then return to AfroSoftware.
-3. Tap **Open** to launch an installed app. On later visits, **Update** appears when a newer release is available. AfroSoftware itself updates the same way.
+2. Tap **Account** to sign in with Google through your default browser. Match the approval code, approve the phone and return to the Suite.
+3. Choose **Download APK** to save a verified copy. Use **Downloads** to find saved packages or **Save APK as…** to export one to a folder you choose.
+4. Choose **Install** or **Update**. Android asks for installation-source permission on first use and confirms each installation. A normal in-place update preserves app data.
+5. Tap **Open** to launch an app or **Manage app** for uninstall and Android’s app settings, including Force stop.
 
 | Android app | What you can do |
 | --- | --- |
