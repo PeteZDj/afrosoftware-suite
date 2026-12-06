@@ -102,12 +102,14 @@ final class Catalog {
         MessageDigest sha=MessageDigest.getInstance("SHA-256");byte[] b=new byte[65536];
         try(InputStream in=new FileInputStream(file)){int n;while((n=in.read(b))!=-1)sha.update(b,0,n);}
         if(!hex(sha.digest()).equals(app.hash))throw new IOException("Download checksum mismatch");
-        PackageInfo info=context.getPackageManager().getPackageArchiveInfo(file.getPath(),PackageManager.GET_SIGNING_CERTIFICATES);
+        // Android 10 only collects archive certificates when GET_SIGNATURES is present.
+        int flags = PackageManager.GET_SIGNATURES | PackageManager.GET_SIGNING_CERTIFICATES;
+        PackageInfo info=context.getPackageManager().getPackageArchiveInfo(file.getPath(),flags);
         if(info==null || !app.id.equals(info.packageName) || app.code!=info.getLongVersionCode() ||
-            !app.version.equals(info.versionName) || info.signingInfo==null)
+            !app.version.equals(info.versionName))
             throw new IOException("Android package or version does not match the release");
-        android.content.pm.Signature[] signatures=info.signingInfo.getApkContentsSigners();
-        if(signatures.length!=1 || !hex(sha.digest(signatures[0].toByteArray())).equals(app.signer))
+        android.content.pm.Signature[] signatures=info.signingInfo==null?null:info.signingInfo.getApkContentsSigners();
+        if(signatures==null || signatures.length!=1 || !hex(sha.digest(signatures[0].toByteArray())).equals(app.signer))
             throw new IOException("APK publisher does not match the release");
     }
     interface Progress {void set(int percent);}
