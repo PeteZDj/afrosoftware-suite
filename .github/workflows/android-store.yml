@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         api: [29, 35]
-        check: ${{ fromJSON(inputs.installers_only && '["device"]' || '["device","applications"]') }}
-        include: ${{ fromJSON(inputs.installers_only && '[]' || '[{"api":30,"check":"applications"}]') }}
+        check: ["device"]
+        include: ${{ fromJSON(inputs.installers_only && '[]' || '[{"api":29,"check":"applications"}]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -51,3 +51,6 @@ jobs:
           name: android-${{ matrix.api }}-${{ matrix.check }}-results
           path: android-device-screens
           if-no-files-found: ignore
+  arm-applications:
+    if: ${{ !inputs.installers_only }}
+    uses: ./.github/workflows/android-arm-audit.yml

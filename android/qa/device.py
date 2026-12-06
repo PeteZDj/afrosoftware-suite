@@ -71,13 +71,18 @@ def fetch():
     assert verify_catalog(candidate, "candidate") == apps
     with download("https://afrosoftware.com/downloads/android/catalog.json") as source:
         live = verify_catalog(json.load(source), "public")
-    # The candidate may still be staged. Every other row must resolve to the current public binary.
+    # A staged version must follow the exact last published APK and preserve its signer.
     published = {app["package"]: app for app in live}
     assert set(published) == {app["package"] for app in apps}
     for app in apps:
-        if app["package"] == store:
-            continue
         public = published[app["package"]]
+        if public["code"] != app["code"]:
+            older = baselines.get(app["package"])
+            assert older and public["code"] < app["code"], app["package"]
+            assert public["certificate"] == app["certificate"], app["package"]
+            for key in ("url", "code", "sha256"):
+                assert public[key] == older[key], (app["package"], key)
+            continue
         for key in ("url", "code", "bytes", "sha256", "certificate"):
             assert public[key] == app[key], (app["package"], key)
 

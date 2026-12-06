@@ -43,5 +43,10 @@
     "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.desksync/2/DeskSync-Android-0.2.0.apk",
     "sha256": "e30d76ee59d7ed2af46441c137f642fbf0d92a546078c61226cca88c96e5db48",
     "code": 2
+  },
+  "com.soundpull.app": {
+    "url": "https://afrosoftware.com/downloads/android/com.soundpull.app/1/soundpull-1.0.0.apk",
+    "sha256": "fba50b7554e937228aa16782b1b712197c00df214db24c04da91b38d791a46a2",
+    "code": 1
   }
 }

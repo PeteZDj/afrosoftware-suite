@@ -267,16 +267,16 @@
   },
   {
     "package": "com.soundpull.app",
-    "version": "1.0.0",
-    "code": 1,
+    "version": "1.0.1",
+    "code": 2,
     "minSdk": 24,
-    "bytes": 68894703,
-    "sha256": "fba50b7554e937228aa16782b1b712197c00df214db24c04da91b38d791a46a2",
+    "bytes": 69305898,
+    "sha256": "32413bbb1ab4585031d63a7d292804c4259dbb9bb5140fca54c3229808dbc595",
     "certificate": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
     "name": "SoundPull",
     "description": "Download any Spotify playlist, album, or track as 320kbps MP3 with cover art — pay as you go, own it forever.",
     "site": "https://soundpull.xyz",
-    "url": "https://afrosoftware.com/downloads/android/com.soundpull.app/1/soundpull-1.0.0.apk",
+    "url": "https://afrosoftware.com/downloads/android/com.soundpull.app/2/soundpull-1.0.1.apk",
     "abis": [
       "arm64-v8a",
       "armeabi-v7a"
