@@ -81,7 +81,7 @@ public final class UpdateJob extends JobService {
     }
 
     @Override public boolean onStopJob(JobParameters params) {
-        if (active == params) {
+        if (active != null && active.getJobId() == params.getJobId()) {
             active = null;
             work.cancel(true);
             work = null;

@@ -141,14 +141,14 @@ def store_button(description):
 
 def wait_for_catalog():
     for attempt in range(3):
-        status = wait_for(lambda n: has(n, "Signed catalog checked") or has(n, "Could not load the app catalog"), 70)
-        if has(status, "Signed catalog checked"):
+        try:
+            wait_for(lambda n: has(n, "Signed catalog checked"), 28)
             return
-        if attempt < 2:
-            click_text("Refresh")
-            time.sleep(4)
+        except AssertionError:
+            if attempt < 2:
+                click_text("Refresh")
     screenshot("catalog-unreachable")
-    print(adb("logcat", "-d", "-s", "DnsResolver", "ConnectivityService")[-4000:], flush=True)
+    print(adb("logcat", "-d", "-s", "AfroSoftwareCatalog", "DnsResolver", "ConnectivityService")[-6000:], flush=True)
     raise AssertionError("Android could not load the public signed catalog after three checks.")
 
 def launch(pkg):

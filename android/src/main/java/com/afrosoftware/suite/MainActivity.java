@@ -192,6 +192,7 @@ public class MainActivity extends Screen {
             List<Catalog.App> found;String result;
             try{found=catalog.refresh();result="Signed catalog checked at "+android.text.format.DateFormat.getTimeFormat(this).format(new Date())+".";}
             catch(Exception network){
+                android.util.Log.w("AfroSoftwareCatalog", "Could not refresh the signed catalog", network);
                 try{found=catalog.cached();result="Showing the last verified catalog. Reconnect to download apps.";}
                 catch(Exception empty){found=Collections.emptyList();result="Could not load the app catalog. Check your connection and tap Refresh.";}
             }

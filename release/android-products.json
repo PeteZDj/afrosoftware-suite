@@ -338,15 +338,15 @@
   {
     "package": "com.afrosoftware.suite",
     "version": "1.2.0",
-    "code": 9,
+    "code": 10,
     "minSdk": 28,
     "bytes": 5490795,
-    "sha256": "9cde18cdc6b0f4179fe7a6d455531f495b188b5aa082233281f45a86424bd174",
+    "sha256": "4a75db10d934a1aeba8f169ac5cf6c0f8364e3993e27fe9af99dddcf027c3864",
     "certificate": "07f09b6369c6ee0c1aeee73e74eefe2f0171974c6ddce34b66e863eba457c3cb",
     "name": "AfroSoftware Suite",
     "description": "Discover, download and update your AfroSoftware apps.",
     "site": "https://afrosoftware.com/software",
-    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.suite/9/AfroSoftware-1.2.0.apk",
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.suite/10/AfroSoftware-1.2.0.apk",
     "abis": []
   },
   {
