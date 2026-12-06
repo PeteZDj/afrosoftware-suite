@@ -1,5 +1,11 @@
 name: Android store and app checks
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      installers_only:
+        type: boolean
+        default: false
+        description: Run the Suite installer and automatic update checks only
 permissions:
   contents: read
 jobs:
@@ -7,12 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {api: 29, check: device}
-          - {api: 29, check: applications}
-          - {api: 30, check: applications}
-          - {api: 35, check: device}
-          - {api: 35, check: applications}
+        api: [29, 35]
+        check: ${{ fromJSON(inputs.installers_only && '["device"]' || '["device","applications"]') }}
+        include: ${{ fromJSON(inputs.installers_only && '[]' || '[{"api":30,"check":"applications"}]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:

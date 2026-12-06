@@ -139,6 +139,18 @@ def store_button(description):
     screenshot("missing-store-card")
     raise AssertionError("Missing store button "+description+"; visible: "+str([(n.get("text"),n.get("content-desc")) for n in visible if n.get("text") or n.get("content-desc")]))
 
+def wait_for_catalog():
+    for attempt in range(3):
+        status = wait_for(lambda n: has(n, "Signed catalog checked") or has(n, "Could not load the app catalog"), 70)
+        if has(status, "Signed catalog checked"):
+            return
+        if attempt < 2:
+            click_text("Refresh")
+            time.sleep(4)
+    screenshot("catalog-unreachable")
+    print(adb("logcat", "-d", "-s", "DnsResolver", "ConnectivityService")[-4000:], flush=True)
+    raise AssertionError("Android could not load the public signed catalog after three checks.")
+
 def launch(pkg):
     component=adb("shell","cmd","package","resolve-activity","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER",pkg).splitlines()[-1]
     assert component.startswith(pkg+"/"),"No launch activity for "+pkg
@@ -170,6 +182,7 @@ def device():
     install(store)
     launch(store)
     check_version(store, next(app["code"] for app in apps if app["package"] == store))
+    wait_for_catalog()
     store_button("Install ISPvu");screenshot("afrosoftware-store")
     # The user deliberately chooses an app. Android checks permission before handing it to Package Installer.
     tap(store_button("Install ISPvu"))
@@ -201,6 +214,8 @@ def device():
     check_version(sync, baselines[sync]["code"])
     if int(adb("shell", "getprop", "ro.build.version.sdk")) >= 33:
         adb("shell", "pm", "grant", store, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    adb("shell", "am", "kill", store)
     # First start registered the same persisted job Android runs on unmetered networks.
     assert "Running job" in adb("shell", "cmd", "jobscheduler", "run", "-f", store, "120")
     end = time.monotonic() + 180
