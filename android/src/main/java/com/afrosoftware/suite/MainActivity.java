@@ -5,6 +5,7 @@ import android.content.*;
 import android.content.pm.*;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -13,15 +14,20 @@ import android.webkit.*;
 import android.widget.*;
 import androidx.core.content.FileProvider;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.OutputStream;
 import java.util.*;
 import java.util.concurrent.*;
 
 public class MainActivity extends Screen {
     static final String SITE="https://afrosoftware.com/";
-    static final int FILE=54, SOURCE=55, INSTALL=56;
+    static final int FILE=54, SOURCE=55, INSTALL=56, SAVE=57;
     static final String DESKSYNC="com.afrosoftware.desksync";
     final ExecutorService worker=Executors.newSingleThreadExecutor();
+    final ExecutorService accountWorker=Executors.newSingleThreadExecutor();
     Catalog catalog;
+    SuiteAccount account;
+    Future<?> signIn;
     List<Catalog.App> apps=Collections.emptyList();
     WebView web;
     ScrollView store;
@@ -32,23 +38,25 @@ public class MainActivity extends Screen {
     ValueCallback<Uri[]> selection;
     String pending;
     boolean inStore,busy,loading;
-    boolean updatesOnly;
+    boolean updatesOnly, downloadedOnly, installedOnly;
+    String searchText="";
+    File export;
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);setup();catalog=new Catalog(this);
+        super.onCreate(state);setup();catalog=new Catalog(this);account=new SuiteAccount(this);
         bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setBackgroundColor(Color.WHITE);
         bar.setPadding(dp(8),0,dp(6),0);root.addView(bar);
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.app_icon);mark.setContentDescription("AfroSoftware");
         bar.addView(mark,new LinearLayout.LayoutParams(dp(38),dp(38)));
-        siteTab=action(bar,"Website",()->showStore(false));storeTab=action(bar,"App store",()->showStore(true));
+        storeTab=action(bar,"App store",()->showStore(true));siteTab=action(bar,"Website",()->showStore(false));
         bar.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
-        Button menu=action(bar,"⋮",()->{});menu.setMinWidth(0);menu.setMinimumWidth(0);menu.setContentDescription("Website options");menu.setOnClickListener(v->options(v));
+        Button menu=action(bar,"Account",this::accountMenu);menu.setMinWidth(0);menu.setMinimumWidth(0);
         web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));
         configureWebsite();
         store=new ScrollView(this);root.addView(store,new LinearLayout.LayoutParams(-1,0,1));
         shelf=new LinearLayout(this);shelf.setOrientation(LinearLayout.VERTICAL);shelf.setPadding(dp(16),dp(10),dp(16),dp(18));store.addView(shelf);
         pending=getPreferences(0).getString("pending",null);
         if(state==null || web.restoreState(state)==null)web.loadUrl(SITE);
-        showStore(state!=null?state.getBoolean("store"):pending!=null);
+        showStore(state==null || state.getBoolean("store",true));
         if(!inStore)refresh();
     }
     void options(View anchor){
@@ -69,6 +77,7 @@ public class MainActivity extends Screen {
                 Uri u=request.getUrl();
                 if("https".equals(u.getScheme()) && ("afrosoftware.com".equals(u.getHost())||"www.afrosoftware.com".equals(u.getHost()))){
                     if(u.getPath()!=null && u.getPath().startsWith("/downloads/android/")){showStore(true);return true;}
+                    if(u.getPath()!=null && (u.getPath().startsWith("/workspace") || u.getPath().startsWith("/login"))){external(u);return true;}
                     return false;
                 }
                 external(u);return true;
@@ -102,6 +111,45 @@ public class MainActivity extends Screen {
         storeTab.setTypeface(Typeface.DEFAULT,value?Typeface.BOLD:Typeface.NORMAL);
         if(value){render();if(apps.isEmpty()&&!loading)refresh();}
     }
+    void accountMenu(){
+        if(!inStore){
+            new AlertDialog.Builder(this).setTitle("AfroSoftware")
+                .setItems(new String[]{"Google account","Website options"},(d,i)->{if(i==0)signInDialog();else options(bar.getChildAt(bar.getChildCount()-1));}).show();
+            return;
+        }
+        signInDialog();
+    }
+    void signInDialog(){
+        if(signIn!=null&&!signIn.isDone()){
+            new AlertDialog.Builder(this).setTitle("Google sign-in in progress")
+                .setMessage("Complete the browser approval, then return here.")
+                .setPositiveButton("OK",null).setNegativeButton("Cancel sign-in",(d,i)->signIn.cancel(true)).show();
+            return;
+        }
+        String email=account.email();
+        if(email!=null){
+            new AlertDialog.Builder(this).setTitle("AfroSoftware account").setMessage(email)
+                .setNegativeButton("Close",null).setPositiveButton("Sign out",(d,i)->accountWorker.submit(()->{
+                    try{account.disconnect();runOnUiThread(()->notice("Signed out."));}
+                    catch(Exception e){runOnUiThread(()->notice("Could not sign out. Check your connection."));}
+                })).show();
+            return;
+        }
+        signIn=accountWorker.submit(()->{
+            try{
+                SuiteAccount.Grant grant=account.begin();
+                runOnUiThread(()->{
+                    if(!isDestroyed()) new AlertDialog.Builder(this).setTitle("Continue with Google")
+                        .setMessage("Confirm this code in your browser: "+grant.userCode)
+                        .setPositiveButton("Open browser",(d,i)->external(Uri.parse(grant.browserUrl())))
+                        .setNegativeButton("Cancel",(d,i)->signIn.cancel(true)).show();
+                });
+                String verified=account.waitForApproval(grant);
+                runOnUiThread(()->{if(!isDestroyed()){message="Signed in as "+verified;if(inStore)render();notice(message);}});
+            }catch(InterruptedException canceled){Thread.currentThread().interrupt();}
+            catch(Exception e){runOnUiThread(()->{if(!isDestroyed())notice("Google sign-in could not finish. Try again from Account.");});}
+        });
+    }
     String message="Loading the app catalog…";
     void refresh(){
         if(loading||busy)return;loading=true;
@@ -130,23 +178,41 @@ public class MainActivity extends Screen {
     String size(long bytes){return bytes<1_000_000 ? Math.round(bytes/1000.0)+" KB" : String.format(Locale.getDefault(),"%.1f MB",bytes/1000000.0);}
     void render(){
         shelf.removeAllViews();
+        TextView hero=label(shelf,"AfroSoftware\nApps for Android",28,true);
+        hero.setTextColor(Color.WHITE);
+        hero.setPadding(dp(18),dp(16),dp(18),dp(16));
+        hero.setBackground(surface("#153C35",18));
         LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);shelf.addView(head);
         TextView title=label(head,"App store",29,true);title.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
         reload=action(head,"Refresh",this::refresh);reload.setEnabled(!busy&&!loading);
         status=label(shelf,message,14,false);
-        LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);shelf.addView(controls);
-        CheckBox updates=new CheckBox(this);updates.setText("Updates only");updates.setChecked(updatesOnly);controls.addView(updates);
-        updates.setOnCheckedChangeListener((button,checked)->{updatesOnly=checked;render();});
+        EditText search=new EditText(this);search.setSingleLine();search.setHint("Search the app catalog");search.setText(searchText);shelf.addView(search);
+        search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        search.setOnEditorActionListener((v,actionId,event)->{searchText=search.getText().toString().trim();render();return true;});
+        HorizontalScrollView filters=new HorizontalScrollView(this);filters.setHorizontalScrollBarEnabled(false);shelf.addView(filters);
+        LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);filters.addView(controls);
+        action(controls,"All apps",()->{ updatesOnly=downloadedOnly=installedOnly=false;searchText="";render();});
+        action(controls,installedOnly?"Installed ✓":"Installed",()->{installedOnly=!installedOnly;downloadedOnly=updatesOnly=false;render();});
+        action(controls,updatesOnly?"Updates ✓":"Updates",()->{updatesOnly=!updatesOnly;downloadedOnly=installedOnly=false;render();});
+        action(controls,downloadedOnly?"Downloads ✓":"Downloads",()->{downloadedOnly=!downloadedOnly;updatesOnly=installedOnly=false;render();});
         Intent sync=getPackageManager().getLaunchIntentForPackage(DESKSYNC);
         if(sync!=null)action(controls,"Open DeskSync",()->startActivity(sync));
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);shelf.addView(progress);progress.setVisibility(busy?View.VISIBLE:View.GONE);
+        List<Catalog.App> queued=new ArrayList<>();
+        for(Catalog.App app:apps){
+            PackageInfo info=installed(app.id);
+            if(info!=null&&info.getLongVersionCode()<app.code&&app.supported()&&!catalog.isDownloaded(app))queued.add(app);
+        }
+        if(!queued.isEmpty())action(shelf,"Download "+queued.size()+" "+(queued.size()==1?"update":"updates"),()->downloadUpdates(queued)).setEnabled(!busy);
         int visible=0;
         for(Catalog.App app:apps){
             PackageInfo info=installed(app.id);boolean current=info!=null&&info.getLongVersionCode()>=app.code;
-            if(updatesOnly && (info==null||current))continue;
+            boolean saved=catalog.isDownloaded(app);
+            if((updatesOnly&&(info==null||current||!app.supported()))||(downloadedOnly&&!saved)||(installedOnly&&info==null))continue;
+            if(!searchText.isEmpty() && !(app.name+" "+app.description).toLowerCase(Locale.ROOT).contains(searchText.toLowerCase(Locale.ROOT)))continue;
             visible++;
             LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14),dp(10),dp(14),dp(10));card.setBackgroundColor(Color.WHITE);
+            card.setPadding(dp(14),dp(10),dp(14),dp(10));card.setBackground(surface("#FFFFFF",14));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(8),0,0);shelf.addView(card,lp);
             LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);card.addView(heading);
             ImageView logo=new ImageView(this);
@@ -154,20 +220,83 @@ public class MainActivity extends Screen {
             logo.setImageResource(drawable==0?R.drawable.app_icon:drawable);
             LinearLayout.LayoutParams iconBounds=new LinearLayout.LayoutParams(dp(36),dp(36));iconBounds.setMarginEnd(dp(10));
             heading.addView(logo,iconBounds);label(heading,app.name,20,true);label(card,app.description,15,false);
-            label(card,(info==null?"Version "+app.version:("Installed "+info.versionName+(current?"":"  ·  Update "+app.version)))+"  ·  "+size(app.bytes),13,false);
+            label(card,"Available "+app.version+(info==null?"":"  ·  Installed "+info.versionName)+"  ·  "+size(app.bytes),13,false);
+            if(!app.supported())label(card,"Requires Android API "+app.minSdk+" or later.",14,true);
+            if(saved)label(card,"APK saved in Downloads",13,true);
             boolean resume=app.id.equals(pending)&&!current;
             String button=current?(app.id.equals(getPackageName())?"Up to date":"Open"):(resume?"Continue installation":info==null?"Install":"Update");
             Button b=action(card,button,()->{
                 if(current){Intent open=getPackageManager().getLaunchIntentForPackage(app.id);if(open!=null)startActivity(open);else notice("This package has no launcher.");}
                 else install(app);
-            });b.setContentDescription(button+" "+app.name);b.setEnabled(!busy && !(current&&app.id.equals(getPackageName())));
+            });b.setContentDescription(button+" "+app.name);b.setEnabled(!busy && (current||app.supported()) && !(current&&app.id.equals(getPackageName())));
+            HorizontalScrollView actionsScroll=new HorizontalScrollView(this);actionsScroll.setHorizontalScrollBarEnabled(false);card.addView(actionsScroll);
+            LinearLayout actions=new LinearLayout(this);actionsScroll.addView(actions);
+            action(actions,saved?"Save APK as…":"Download APK",()->downloadOnly(app,saved)).setEnabled(!busy&&app.supported());
+            if(saved && current) action(actions,"Reinstall",()->install(app)).setEnabled(!busy&&app.supported());
+            if(info!=null && !app.id.equals(getPackageName())) action(actions,"Manage app",()->manage(app)).setEnabled(!busy);
+            if(app.hasSite())action(actions,"Website",()->external(Uri.parse(app.site)));
         }
         if(updatesOnly && visible==0 && !loading)label(shelf,"No installed apps have an update in the current catalog.",14,false);
-        if(!updatesOnly){
+        else if(visible==0&&!loading&&(installedOnly||downloadedOnly||!searchText.isEmpty()))label(shelf,"No apps match this view.",14,false);
+        if(!updatesOnly&&!downloadedOnly&&!installedOnly&&searchText.isEmpty()){
             label(shelf,"Web apps",20,true);
             action(shelf,"Open Foodlog",()->external(Uri.parse("https://foodlog.xyz/app")));
             action(shelf,"Open Todo LifeMan",()->external(Uri.parse("https://todo.lifeman.xyz/everything")));
         }
+    }
+    GradientDrawable surface(String color,int radius){
+        GradientDrawable drawable=new GradientDrawable();
+        drawable.setColor(Color.parseColor(color));drawable.setCornerRadius(dp(radius));return drawable;
+    }
+    void manage(Catalog.App app){
+        Uri uri=Uri.parse("package:"+app.id);
+        new AlertDialog.Builder(this).setTitle(app.name)
+            .setMessage("Android app settings include Force stop. Uninstalling can remove local app data. Use Update to keep it.")
+            .setNeutralButton("Cancel",null)
+            .setPositiveButton("App settings",(d,i)->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,uri)))
+            .setNegativeButton("Uninstall",(d,i)->{
+                try{startActivity(new Intent(Intent.ACTION_DELETE,uri));}
+                catch(ActivityNotFoundException e){notice("Use Android app settings to uninstall.");}
+            }).show();
+    }
+    void downloadOnly(Catalog.App app,boolean saveAs){
+        if(busy)return;
+        busy=true;message="Verifying APK for "+app.name;render();
+        worker.submit(()->{
+            try{
+                File file=catalog.download(app,this::downloadProgress);
+                runOnUiThread(()->{
+                    if(isDestroyed())return;
+                    busy=false;message=app.name+" "+app.version+" is ready in Downloads.";render();
+                    if(saveAs){
+                        export=file;
+                        Intent picker=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/vnd.android.package-archive")
+                            .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,app.name+"-"+app.version+".apk");
+                        try{startActivityForResult(picker,SAVE);}catch(ActivityNotFoundException noPicker){notice("Android file picker is unavailable.");}
+                    }
+                });
+            }catch(Exception e){runOnUiThread(()->{if(!isDestroyed())failed("Could not download "+app.name+". "+e.getMessage());});}
+        });
+    }
+    void downloadProgress(int percent){runOnUiThread(()->{if(!isDestroyed()&&progress!=null)progress.setProgress(percent);});}
+    void downloadUpdates(List<Catalog.App> queue){
+        if(busy)return;
+        busy=true;message="Downloading verified updates…";render();
+        worker.submit(()->{
+            int complete=0;
+            for(Catalog.App app:queue){
+                if(Thread.currentThread().isInterrupted())return;
+                try{catalog.download(app,this::downloadProgress);complete++;}
+                catch(Exception e){if(Thread.currentThread().isInterrupted())return;}
+            }
+            int ready=complete;
+            runOnUiThread(()->{
+                if(isDestroyed())return;
+                busy=false;
+                message=ready+" of "+queue.size()+" updates saved. Choose Update on an app to install it.";
+                render();
+            });
+        });
     }
     void remember(String id){pending=id;getPreferences(0).edit().putString("pending",id).apply();}
     void install(Catalog.App app){
@@ -184,7 +313,7 @@ public class MainActivity extends Screen {
         remember(app.id);busy=true;message="Downloading "+app.name;render();
         worker.submit(()->{
             try{
-                File file=catalog.download(app,pc->runOnUiThread(()->{if(!isDestroyed()&&progress!=null){progress.setProgress(pc);}}));
+                File file=catalog.download(app,this::downloadProgress);
                 runOnUiThread(()->{if(isDestroyed())return;busy=false;
                     Uri uri=FileProvider.getUriForFile(this,getPackageName()+".installers",file);
                     Intent prompt=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
@@ -213,9 +342,19 @@ public class MainActivity extends Screen {
             for(Catalog.App app:apps)if(app.id.equals(pending)){install(app);break;}
         }
         if(req==INSTALL){remember(null);message="Apps and updates from AfroSoftware.";render();}
+        if(req==SAVE&&result==RESULT_OK&&data!=null&&data.getData()!=null&&export!=null){
+            File input=export;Uri target=data.getData();export=null;
+            worker.submit(()->{
+                try(FileInputStream stream=new FileInputStream(input);OutputStream out=getContentResolver().openOutputStream(target,"wt")){
+                    if(out==null)throw new java.io.IOException("No output file");
+                    byte[] bytes=new byte[64*1024];int n;while((n=stream.read(bytes))!=-1)out.write(bytes,0,n);
+                    runOnUiThread(()->notice("APK saved."));
+                }catch(Exception e){runOnUiThread(()->notice("Could not save the APK."));}
+            });
+        }
     }
     @Override protected void onResume(){super.onResume();if(inStore && !busy && shelf!=null)render();}
     @Override public void onBackPressed(){if(inStore)showStore(false);else if(web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);web.saveState(state);state.putBoolean("store",inStore);}
-    @Override protected void onDestroy(){worker.shutdownNow();if(selection!=null)selection.onReceiveValue(null);web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){worker.shutdownNow();accountWorker.shutdownNow();if(selection!=null)selection.onReceiveValue(null);web.destroy();super.onDestroy();}
 }

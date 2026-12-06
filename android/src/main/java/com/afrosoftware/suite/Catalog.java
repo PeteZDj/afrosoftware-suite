@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Environment;
 import android.util.AtomicFile;
 import android.util.Base64;
 import org.json.*;
@@ -18,18 +19,28 @@ final class Catalog {
     static final String FEED="https://afrosoftware.com/downloads/android/catalog.json";
     static final int MAX_CATALOG=256*1024;
     static final class App {
-        final String name, id, version, description, url, hash, signer;
+        final String name, id, version, description, url, hash, signer, site;
         final long code, bytes;
+        final int minSdk;
         App(JSONObject row) throws JSONException {
             name=row.getString("name"); id=row.getString("package"); version=row.getString("version");
             code=row.getLong("code"); description=row.getString("description"); bytes=row.getLong("bytes");
             hash=row.getString("sha256"); signer=row.getString("certificate"); url=row.getString("url");
+            minSdk=row.optInt("minSdk", 1);
+            site=row.optString("site", "");
             Uri uri=Uri.parse(url);
             if(!id.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+") || code<1 ||
                bytes<1 || bytes>500_000_000L || !hash.matches("[0-9a-f]{64}") || !signer.matches("[0-9a-f]{64}") ||
-               !"https".equals(uri.getScheme()) || !"afrosoftware.com".equals(uri.getEncodedAuthority()) ||
-               !uri.getPath().startsWith("/downloads/android/"))throw new JSONException("Invalid Android release");
+               minSdk<1 || minSdk>1000 || !allowedDownload(uri))throw new JSONException("Invalid Android release");
         }
+        boolean supported() { return android.os.Build.VERSION.SDK_INT >= minSdk; }
+        boolean hasSite() { Uri link=Uri.parse(site);return "https".equals(link.getScheme())&&link.getHost()!=null&&link.getUserInfo()==null; }
+    }
+    static boolean allowedDownload(Uri uri) {
+        String path = uri.getPath();
+        return "https".equals(uri.getScheme()) && "afrosoftware.com".equals(uri.getEncodedAuthority()) &&
+            path != null && path.matches("/downloads/android/[a-zA-Z0-9_./-]+\\.apk") &&
+            Arrays.stream(path.split("/")).noneMatch(segment -> segment.equals(".") || segment.equals(".."));
     }
     final Context context;
     final AtomicFile cache;
@@ -76,9 +87,15 @@ final class Catalog {
         return b.toString();
     }
     File destination(App app) throws IOException {
-        File dir=new File(context.getCacheDir(),"packages");
+        File downloadRoot=context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        File dir=new File(downloadRoot==null ? context.getFilesDir() : downloadRoot,"packages");
         if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cannot prepare download folder");
-        return new File(dir,app.id+"-"+app.hash+".apk");
+        String name = app.id+"-"+app.code+"-"+app.hash.substring(0,12)+".apk";
+        return new File(dir,name);
+    }
+    boolean isDownloaded(App app) {
+        try { File path=destination(app); return path.isFile() && path.length()==app.bytes; }
+        catch (IOException unavailable) { return false; }
     }
     void validate(App app,File file) throws Exception {
         if(file.length()!=app.bytes)throw new IOException("Incomplete download");
@@ -86,7 +103,8 @@ final class Catalog {
         try(InputStream in=new FileInputStream(file)){int n;while((n=in.read(b))!=-1)sha.update(b,0,n);}
         if(!hex(sha.digest()).equals(app.hash))throw new IOException("Download checksum mismatch");
         PackageInfo info=context.getPackageManager().getPackageArchiveInfo(file.getPath(),PackageManager.GET_SIGNING_CERTIFICATES);
-        if(info==null || !app.id.equals(info.packageName) || app.code!=info.getLongVersionCode() || info.signingInfo==null)
+        if(info==null || !app.id.equals(info.packageName) || app.code!=info.getLongVersionCode() ||
+            !app.version.equals(info.versionName) || info.signingInfo==null)
             throw new IOException("Android package or version does not match the release");
         android.content.pm.Signature[] signatures=info.signingInfo.getApkContentsSigners();
         if(signatures.length!=1 || !hex(sha.digest(signatures[0].toByteArray())).equals(app.signer))
@@ -94,11 +112,12 @@ final class Catalog {
     }
     interface Progress {void set(int percent);}
     File download(App app, Progress progress) throws Exception {
+        if (!app.supported()) throw new IOException("This release requires a newer Android version.");
         File file=destination(app);
         if(file.exists()){
             try{validate(app,file);return file;}catch(Exception bad){if(!file.delete())throw bad;}
         }
-        File part=File.createTempFile("download-",".part",file.getParentFile());
+        File part=File.createTempFile("download-",".partial.apk",file.getParentFile());
         try{
             HttpURLConnection c=open(app.url); long count=0;int previous=-1;
             try(InputStream in=c.getInputStream();OutputStream out=new FileOutputStream(part)){
@@ -109,8 +128,9 @@ final class Catalog {
                     int percent=(int)(100*count/app.bytes);if(percent!=previous){previous=percent;progress.set(percent);}
                 }
             }finally{c.disconnect();}
-            if(count!=app.bytes||!part.renameTo(file))throw new IOException("Could not stage complete download");
-            try{validate(app,file);}catch(Exception invalid){file.delete();throw invalid;}
+            if(count!=app.bytes)throw new IOException("Could not stage complete download");
+            validate(app,part);
+            if(!part.renameTo(file))throw new IOException("Could not save verified APK");
             return file;
         }finally{part.delete();}
     }

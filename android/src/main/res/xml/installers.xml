@@ -1,1 +1,4 @@
-<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="installers" path="packages/"/></paths>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path name="downloaded-apks" path="Download/packages/"/>
+    <files-path name="private-apks" path="packages/"/>
+</paths>
