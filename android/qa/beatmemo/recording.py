@@ -35,25 +35,39 @@ def tap(label):
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
 
-assert "Success" in adb("install", "-g", "app/build/outputs/apk/localTest/app-localTest.apk")
-adb("shell", "am", "start", "-W", "-n", "com.afrosoftware.beatmemo.sync/com.afrosoftware.beatmemo.MainActivity")
+package = "com.afrosoftware.beatmemo.sync"
+activity = package + "/com.afrosoftware.beatmemo.MainActivity"
+assert "Success" in adb("install", "-g", "prior.apk")
+adb("shell", "am", "start", "-W", "-n", activity)
+tap("Record a take")
+wait_for("Built-in microphone")
+time.sleep(1)
+tap("Save take")
+wait_for("Play or pause")
+assert "Success" in adb("install", "-r", "-g", "app/build/outputs/apk/localTest/app-localTest.apk")
+adb("shell", "am", "start", "-W", "-n", activity)
+wait_for("Take")
 tap("Record a take")
 wait_for("Built-in microphone")
 time.sleep(2)
 tap("Save take")
+wait_for("Open studio")
 folder = "/sdcard/Music/BeatMemo"
-deadline = time.monotonic() + 30
-files = []
-while time.monotonic() < deadline:
-    try:
-        files = adb("shell", "ls", folder).splitlines()
-        if files:
-            break
-    except subprocess.CalledProcessError:
-        pass
-    time.sleep(1)
-assert len(files) == 1 and files[0].endswith(".wav"), files
-pcm = subprocess.check_output(["adb", "exec-out", "cat", f"{folder}/{files[0]}"], timeout=20)
-assert pcm[:4] == b"RIFF" and pcm[8:12] == b"WAVE"
-assert len(pcm) > 44 and struct.unpack_from("<I", pcm, 40)[0] == len(pcm) - 44
-print("Verified the actual microphone label and a complete WAV in Music/BeatMemo.")
+files = adb("shell", "ls", folder).splitlines()
+assert len(files) == 2 and all(path.endswith(".wav") for path in files), files
+for name in files:
+    pcm = subprocess.check_output(["adb", "exec-out", "cat", f"{folder}/{name}"], timeout=20)
+    assert pcm[:4] == b"RIFF" and pcm[8:12] == b"WAVE"
+    assert len(pcm) > 44 and struct.unpack_from("<I", pcm, 40)[0] == len(pcm) - 44
+tap("Open studio")
+tap("Add from library")
+tap("Ember melody")
+wait_for("2 clips")
+tap("Add marker")
+tap("Save")
+tap("Play mix")
+wait_for("Pause")
+tap("Pause")
+tap("Save mix as take")
+wait_for("Open studio")
+print("Verified in-place upgrade, earlier take retention, active input, WAV saves, and Studio timeline and mixdown.")
