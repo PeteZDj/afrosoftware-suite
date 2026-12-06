@@ -66,7 +66,8 @@ assert "arm64-v8a" in abis and "x86_64" not in abis, abis
 with ThreadPoolExecutor(max_workers=4) as executor:
     list(executor.map(fetch_family, apps))
 
-report = {"abis": abis, "installed": [], "upgraded": [], "launched": [], "errors": {}}
+report = {"api": int(adb("shell", "getprop", "ro.build.version.sdk")),
+          "abis": abis, "installed": [], "upgraded": [], "launched": [], "errors": {}}
 for app in apps:
     pkg = app["package"]
     try:

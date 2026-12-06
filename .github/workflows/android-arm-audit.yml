@@ -1,7 +1,7 @@
-name: Native ARM Android catalog audit
+name: Native ARM Android 10 catalog audit
 on:
   push:
-    branches: [android/native-arm-audit]
+    branches: [android/native-arm-android10]
 permissions:
   contents: read
 jobs:
@@ -22,11 +22,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Boot an isolated native ARM Android 14 runtime
+      - name: Boot an isolated native ARM Android 10 runtime
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends adb
-          image=redroid/redroid@sha256:46478a567194aed24cd0877d4434a9e58b534d4aad30931eb21999a52f2ce131
+          image=redroid/redroid@sha256:f41e76f39b5e6343a1608a1c76b117e2f3469f60db068bf8db9b5b6c808724cc
           docker run -d --rm --privileged --name android-test -p 127.0.0.1:5555:5555 "$image" androidboot.use_memfd=true androidboot.redroid_gpu_mode=guest
           for try in {1..60}; do
             adb connect 127.0.0.1:5555
