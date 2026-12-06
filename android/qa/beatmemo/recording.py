@@ -24,7 +24,10 @@ def wait_for(label):
         for node in view.iter("node"):
             labels = (node.get("text"), node.get("content-desc"))
             seen.extend(value for value in labels if value)
-            if any(value and (value == label or value.startswith(label + " ·")) for value in labels):
+            match = label.fullmatch if isinstance(label, re.Pattern) else (
+                lambda value: value == label or value.startswith(label + " ·")
+            )
+            if any(value and match(value) for value in labels):
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.attrib["bounds"]))
                 if x1 < x2 and y1 < y2:
                     candidates.append(node)
@@ -74,7 +77,7 @@ tap("Save take")
 wait_for("Play or pause")
 assert "Success" in adb("install", "-r", "-g", "app/build/outputs/apk/localTest/app-localTest.apk")
 start(activity)
-wait_for("Take")
+wait_for("4 notebooks · 5 recordings")
 tap("Record a take")
 wait_for("Built-in microphone")
 time.sleep(2)
@@ -100,8 +103,8 @@ if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
 tap("Save")
 wait_for("Studio marker")
 tap("Play mix")
-wait_for("Pause")
-tap("Pause")
+wait_for(re.compile(r"(?!0:00\.00$)\d+:\d{2}\.\d{2}"))
+wait_for("Play mix")
 tap("Save mix as take")
 wait_for("Open studio")
 print("Verified in-place upgrade, earlier take retention, active input, WAV saves, and Studio timeline and mixdown.")
