@@ -1,5 +1,6 @@
 package com.afrosoftware.suite;
 
+import android.Manifest;
 import android.app.*;
 import android.content.*;
 import android.content.pm.*;
@@ -8,6 +9,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
 import android.provider.Settings;
 import android.view.*;
 import android.webkit.*;
@@ -43,6 +45,7 @@ public class MainActivity extends Screen {
     File export;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);setup();catalog=new Catalog(this);account=new SuiteAccount(this);
+        UpdateJob.schedule(this);
         bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setBackgroundColor(Color.WHITE);
         bar.setPadding(dp(8),0,dp(6),0);root.addView(bar);
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.app_icon);mark.setContentDescription("AfroSoftware");
@@ -56,8 +59,40 @@ public class MainActivity extends Screen {
         shelf=new LinearLayout(this);shelf.setOrientation(LinearLayout.VERTICAL);shelf.setPadding(dp(16),dp(10),dp(16),dp(18));store.addView(shelf);
         pending=getPreferences(0).getString("pending",null);
         if(state==null || web.restoreState(state)==null)web.loadUrl(SITE);
-        showStore(state==null || state.getBoolean("store",true));
+        updatesOnly = UpdateJob.OPEN_UPDATES.equals(getIntent().getAction()) ||
+            (state != null && state.getBoolean("updates"));
+        showStore(updatesOnly || state==null || state.getBoolean("store",true));
         if(!inStore)refresh();
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (UpdateJob.OPEN_UPDATES.equals(intent.getAction())) {
+            updatesOnly = true;
+            downloadedOnly = installedOnly = false;
+            searchText = "";
+            showStore(true);
+            store.scrollTo(0, 0);
+        }
+    }
+    void updateSettings() {
+        boolean enabled = UpdateJob.enabled(this);
+        new AlertDialog.Builder(this)
+            .setTitle("Automatic updates")
+            .setMessage("AfroSoftware can check for and download updates for your installed apps on Wi-Fi or another unmetered connection. Android asks you to confirm installation.")
+            .setPositiveButton(enabled ? "Turn off downloads" : "Turn on downloads",
+                (dialog, which) -> UpdateJob.setEnabled(this, !enabled))
+            .setNeutralButton("Notifications", (dialog, which) -> {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 58);
+                } else {
+                    startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                }
+            })
+            .setNegativeButton("Done", null)
+            .show();
     }
     void options(View anchor){
         PopupMenu menu=new PopupMenu(this,anchor);
@@ -173,7 +208,7 @@ public class MainActivity extends Screen {
         });
     }
     PackageInfo installed(String id){
-        try{return getPackageManager().getPackageInfo(id,0);}catch(PackageManager.NameNotFoundException missing){return null;}
+        return catalog.installed(id);
     }
     String size(long bytes){return bytes<1_000_000 ? Math.round(bytes/1000.0)+" KB" : String.format(Locale.getDefault(),"%.1f MB",bytes/1000000.0);}
     void render(){
@@ -202,6 +237,7 @@ public class MainActivity extends Screen {
         action(controls,installedOnly?"Installed ✓":"Installed",()->{installedOnly=!installedOnly;downloadedOnly=updatesOnly=false;render();});
         action(controls,updatesOnly?"Updates ✓":"Updates",()->{updatesOnly=!updatesOnly;downloadedOnly=installedOnly=false;render();});
         action(controls,downloadedOnly?"Downloads ✓":"Downloads",()->{downloadedOnly=!downloadedOnly;updatesOnly=installedOnly=false;render();});
+        action(controls,"Update settings",this::updateSettings);
         Intent sync=getPackageManager().getLaunchIntentForPackage(DESKSYNC);
         if(sync!=null)action(controls,"Open DeskSync",()->startActivity(sync));
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);shelf.addView(progress);progress.setVisibility(busy?View.VISIBLE:View.GONE);
@@ -224,15 +260,21 @@ public class MainActivity extends Screen {
             LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);card.addView(heading);
             ImageView logo=new ImageView(this);
             int drawable=getResources().getIdentifier("icon_"+app.id.replace('.','_'),"drawable",getPackageName());
-            logo.setImageResource(drawable==0?R.drawable.app_icon:drawable);
+            if (info != null && info.applicationInfo != null) {
+                logo.setImageDrawable(info.applicationInfo.loadIcon(getPackageManager()));
+            } else {
+                logo.setImageResource(drawable==0?R.drawable.app_icon:drawable);
+            }
             LinearLayout.LayoutParams iconBounds=new LinearLayout.LayoutParams(dp(36),dp(36));iconBounds.setMarginEnd(dp(10));
             heading.addView(logo,iconBounds);label(heading,app.name,20,true);label(card,app.description,15,false);
             label(card,"Available "+app.version+(info==null?"":"  ·  Installed "+info.versionName)+"  ·  "+size(app.bytes),13,false);
-            if(!app.supported())label(card,"Requires Android API "+app.minSdk+" or later.",14,true);
-            if(saved)label(card,"APK saved in Downloads",13,true);
+            String compatibility = app.compatibilityError();
+            if(compatibility != null)label(card,compatibility,14,true);
+            if(saved)label(card,"APK ready in Downloads",13,true);
             boolean resume=app.id.equals(pending)&&!current;
             String button=current?(app.id.equals(getPackageName())?"Up to date":"Open"):(resume?"Continue installation":info==null?"Install":"Update");
-            Button b=action(card,button,()->{
+            String primary = current || saved || resume ? button : "Download & " + button.toLowerCase(Locale.ROOT);
+            Button b=action(card,primary,()->{
                 if(current){Intent open=getPackageManager().getLaunchIntentForPackage(app.id);if(open!=null)startActivity(open);else notice("This package has no launcher.");}
                 else install(app);
             });b.setContentDescription(button+" "+app.name);b.setEnabled(!busy && (current||app.supported()) && !(current&&app.id.equals(getPackageName())));
@@ -317,7 +359,7 @@ public class MainActivity extends Screen {
                     catch(ActivityNotFoundException e){notice("Open Settings → Install unknown apps and choose AfroSoftware.");}
                 }).show();return;
         }
-        remember(app.id);busy=true;message="Downloading "+app.name;render();
+        remember(app.id);busy=true;message=(catalog.isDownloaded(app)?"Verifying ":"Downloading ")+app.name;render();
         worker.submit(()->{
             try{
                 File file=catalog.download(app,this::downloadProgress);
@@ -325,6 +367,7 @@ public class MainActivity extends Screen {
                     Uri uri=FileProvider.getUriForFile(this,getPackageName()+".installers",file);
                     Intent prompt=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    prompt.putExtra(Intent.EXTRA_RETURN_RESULT, true);
                     prompt.setClipData(ClipData.newRawUri("Verified APK",uri));
                     try{
                         message="Confirm "+app.name+" in the Android installer.";render();
@@ -348,7 +391,18 @@ public class MainActivity extends Screen {
         if(req==SOURCE && getPackageManager().canRequestPackageInstalls()){
             for(Catalog.App app:apps)if(app.id.equals(pending)){install(app);break;}
         }
-        if(req==INSTALL){remember(null);message="Apps and updates from AfroSoftware.";render();}
+        if(req==INSTALL){
+            for (Catalog.App app : apps) {
+                if (!app.id.equals(pending)) continue;
+                PackageInfo info = installed(app.id);
+                message = info != null && info.getLongVersionCode() >= app.code
+                    ? app.name + " " + info.versionName + " is installed."
+                    : app.name + " installation did not finish. The APK is ready to retry.";
+                break;
+            }
+            remember(null);
+            render();
+        }
         if(req==SAVE&&result==RESULT_OK&&data!=null&&data.getData()!=null&&export!=null){
             File input=export;Uri target=data.getData();export=null;
             worker.submit(()->{
@@ -362,6 +416,6 @@ public class MainActivity extends Screen {
     }
     @Override protected void onResume(){super.onResume();if(inStore && !busy && shelf!=null)render();}
     @Override public void onBackPressed(){if(inStore)showStore(false);else if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);web.saveState(state);state.putBoolean("store",inStore);}
+    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);web.saveState(state);state.putBoolean("store",inStore);state.putBoolean("updates",updatesOnly);}
     @Override protected void onDestroy(){worker.shutdownNow();accountWorker.shutdownNow();if(selection!=null)selection.onReceiveValue(null);web.destroy();super.onDestroy();}
 }

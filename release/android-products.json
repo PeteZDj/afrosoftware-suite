@@ -10,7 +10,8 @@
     "certificate": "cde18caab987ef820ae134bfa97e44855cd57fdb35bda145fa08b3bc89dd8462",
     "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.ispvu/1/ISPvu-1.0.0.apk",
     "minSdk": 28,
-    "site": "https://ispvu.afrosoftware.com/"
+    "site": "https://ispvu.afrosoftware.com/",
+    "abis": []
   },
   {
     "name": "LifeMan",
@@ -23,7 +24,13 @@
     "certificate": "ba4417b1b1933c2cfe2e1f91f5c0ebc97ad2e3b97152947f1fb2f923cdbd23f6",
     "url": "https://afrosoftware.com/downloads/android/xyz.lifeman.app/5/lifeman-1.3.0.apk",
     "minSdk": 24,
-    "site": "https://lifeman.xyz/"
+    "site": "https://lifeman.xyz/",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ]
   },
   {
     "name": "MailDesk",
@@ -36,7 +43,8 @@
     "certificate": "8d6925b69942d9ae0601e34ceab611ef1d1d6d9592d921be0fe593550a30fe5b",
     "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.maildesk/1/MailDesk-1.0.0.apk",
     "minSdk": 28,
-    "site": "https://afrosoftware.com/apps/maildesk"
+    "site": "https://afrosoftware.com/apps/maildesk",
+    "abis": []
   },
   {
     "name": "Todo LifeMan",
@@ -49,7 +57,13 @@
     "certificate": "ba4417b1b1933c2cfe2e1f91f5c0ebc97ad2e3b97152947f1fb2f923cdbd23f6",
     "url": "https://afrosoftware.com/downloads/android/xyz.lifeman.todo/3/todo-lifeman-1.2.0.apk",
     "minSdk": 24,
-    "site": "https://todo.lifeman.xyz/"
+    "site": "https://todo.lifeman.xyz/",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ]
   },
   {
     "name": "VoicePage",
@@ -62,7 +76,8 @@
     "certificate": "c0665d3ae736523e2c974c5692a57cd09fb5a6fa9aa47ba64a73a2d0114f5a4b",
     "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.voicepage/1/VoicePage-1.0.0.apk",
     "minSdk": 28,
-    "site": "https://afrosoftware.com/apps/voicepage"
+    "site": "https://afrosoftware.com/apps/voicepage",
+    "abis": []
   },
   {
     "name": "WorkGrids",
@@ -75,7 +90,11 @@
     "certificate": "565012fca416d71bb153084547d4e536c0d69b7d0c9bd33e0a4d602044e9c256",
     "url": "https://afrosoftware.com/downloads/android/xyz.workgrids.mobile/5/WorkGrids-Android-1.2.2.apk",
     "minSdk": 24,
-    "site": "https://workgrids.xyz/"
+    "site": "https://workgrids.xyz/",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ]
   },
   {
     "package": "com.personalos.app",
@@ -88,7 +107,11 @@
     "name": "PersonalOS",
     "description": "Your whole life in one operating system — Today dashboard, Todo Cloud, Life in Weeks, health, habits and the 75-day challenge, synced across web and Android.",
     "site": "https://personaios.com",
-    "url": "https://afrosoftware.com/downloads/android/com.personalos.app/11/personalos-1.8.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.personalos.app/11/personalos-1.8.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.yorkxpress.app",
@@ -101,7 +124,11 @@
     "name": "YorkXpress",
     "description": "A local shopping and price-comparison prototype with nearby shop discovery, a visible assistant workflow and delivery demonstrations.",
     "site": "https://yorkxpress.com",
-    "url": "https://afrosoftware.com/downloads/android/com.yorkxpress.app/2/yorkxpress-1.1.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.yorkxpress.app/2/yorkxpress-1.1.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "xyz.godriving.rn",
@@ -114,7 +141,11 @@
     "name": "GoDriving",
     "description": "Driving school management and online learning platform for instructors and learners across Africa.",
     "site": "https://godriving.xyz",
-    "url": "https://afrosoftware.com/downloads/android/xyz.godriving.rn/3/godriving-1.2.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/xyz.godriving.rn/3/godriving-1.2.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "app.docall.rn",
@@ -127,7 +158,10 @@
     "name": "DoCall",
     "description": "A customer service calling platform with smart routing, voice calls and an Android companion.",
     "site": "https://docall.app",
-    "url": "https://afrosoftware.com/downloads/android/app.docall.rn/7/docall-2.6.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/app.docall.rn/7/docall-2.6.0.apk",
+    "abis": [
+      "arm64-v8a"
+    ]
   },
   {
     "package": "com.pinsend.app",
@@ -140,7 +174,11 @@
     "name": "PinSend",
     "description": "A logistics platform for shipments, delivery handoffs and tracking.",
     "site": "https://pinsend.com",
-    "url": "https://afrosoftware.com/downloads/android/com.pinsend.app/2/pinsend-1.1.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.pinsend.app/2/pinsend-1.1.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.robotrex.app",
@@ -153,7 +191,11 @@
     "name": "RoboTrex",
     "description": "Create, Hire, Render — the gaming and creative collaboration hub powered by AI cloud technology.",
     "site": "https://robotrex.ca",
-    "url": "https://afrosoftware.com/downloads/android/com.robotrex.app/1/robotrex-1.0.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.robotrex.app/1/robotrex-1.0.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.petezdj.app",
@@ -166,7 +208,11 @@
     "name": "PeteZDJ",
     "description": "The creative universe of DJ Pete — music, beats, comics, games, shows and merch under one cosmic roof.",
     "site": "https://petezdj.com",
-    "url": "https://afrosoftware.com/downloads/android/com.petezdj.app/1/petezdj-1.0.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.petezdj.app/1/petezdj-1.0.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.dj24.app",
@@ -179,7 +225,11 @@
     "name": "DJ24",
     "description": "The DJ booking marketplace — hire DJs, plan events, and book sound, lighting & MC services across Africa.",
     "site": "https://dj24.com",
-    "url": "https://afrosoftware.com/downloads/android/com.dj24.app/2/dj24-1.1.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.dj24.app/2/dj24-1.1.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "xyz.animationdictionary.app",
@@ -192,7 +242,11 @@
     "name": "Animation Dictionary",
     "description": "A searchable motion and animation reference library for creative projects.",
     "site": "https://animationdictionary.xyz",
-    "url": "https://afrosoftware.com/downloads/android/xyz.animationdictionary.app/1/animation-dictionary-1.0.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/xyz.animationdictionary.app/1/animation-dictionary-1.0.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "ke.kuza.rn",
@@ -205,7 +259,11 @@
     "name": "Kuza",
     "description": "African film distribution and streaming platform — watch, earn, and support African cinema.",
     "site": "https://kuza.ke",
-    "url": "https://afrosoftware.com/downloads/android/ke.kuza.rn/4/kuza-1.3.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/ke.kuza.rn/4/kuza-1.3.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.soundpull.app",
@@ -218,7 +276,11 @@
     "name": "SoundPull",
     "description": "Download any Spotify playlist, album, or track as 320kbps MP3 with cover art — pay as you go, own it forever.",
     "site": "https://soundpull.xyz",
-    "url": "https://afrosoftware.com/downloads/android/com.soundpull.app/1/soundpull-1.0.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.soundpull.app/1/soundpull-1.0.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "org.itunda.rn",
@@ -231,7 +293,11 @@
     "name": "Itunda",
     "description": "A digital platform connecting communities with essential services and local solutions.",
     "site": "https://itunda.org",
-    "url": "https://afrosoftware.com/downloads/android/org.itunda.rn/2/itunda-1.1.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/org.itunda.rn/2/itunda-1.1.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.afrosoftware.beatmemo",
@@ -244,7 +310,13 @@
     "name": "BeatMemo",
     "description": "Record ideas, practice with the metronome and sync your music notebooks.",
     "site": "https://beatmemo.afrosoftware.com/",
-    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo/2/BeatMemo.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo/2/BeatMemo.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ]
   },
   {
     "package": "xyz.foodlog.app",
@@ -257,20 +329,25 @@
     "name": "Foodlog",
     "description": "Track meals, water and nutrition in your Foodlog diary.",
     "site": "https://foodlog.xyz/",
-    "url": "https://afrosoftware.com/downloads/android/xyz.foodlog.app/14/foodlog-1.8.1.apk"
+    "url": "https://afrosoftware.com/downloads/android/xyz.foodlog.app/14/foodlog-1.8.1.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.afrosoftware.suite",
-    "version": "1.1.2",
-    "code": 7,
+    "version": "1.2.0",
+    "code": 8,
     "minSdk": 28,
-    "bytes": 5080228,
-    "sha256": "77832207547d073d799af17c65db77351777a3f19f03f8bfb86d3600cc5107ee",
+    "bytes": 5511275,
+    "sha256": "6f9ea830fa040c9e2cde6bddd0bab5b4fbfc1934e83bd505e9e4c1ddab91f789",
     "certificate": "07f09b6369c6ee0c1aeee73e74eefe2f0171974c6ddce34b66e863eba457c3cb",
     "name": "AfroSoftware Suite",
     "description": "Discover, download and update your AfroSoftware apps.",
     "site": "https://afrosoftware.com/software",
-    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.suite/7/AfroSoftware-1.1.2.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.suite/8/AfroSoftware-1.2.0.apk",
+    "abis": []
   },
   {
     "package": "com.afrosoftware.desksync",
@@ -283,7 +360,11 @@
     "name": "DeskSync",
     "description": "Connect your phone and synchronize files with DeskSync.",
     "site": "https://afrosoftware.com/apps/desksync",
-    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.desksync/3/DeskSync-Android-0.3.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.desksync/3/DeskSync-Android-0.3.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ]
   },
   {
     "package": "xyz.afrosports.rn",
@@ -296,7 +377,11 @@
     "name": "AfroSports",
     "description": "School sports, match broadcasts and athlete profiles in one sports platform.",
     "site": "https://afrosports.xyz",
-    "url": "https://afrosoftware.com/downloads/android/xyz.afrosports.rn/3/afrosports-1.2.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/xyz.afrosports.rn/3/afrosports-1.2.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   },
   {
     "package": "com.zawadihub.app",
@@ -309,6 +394,10 @@
     "name": "ZawadiHub",
     "description": "Gift registries, group contributions and local gifting.",
     "site": "https://zawadihub.com",
-    "url": "https://afrosoftware.com/downloads/android/com.zawadihub.app/3/zawadihub-1.2.0.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.zawadihub.app/3/zawadihub-1.2.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   }
 ]

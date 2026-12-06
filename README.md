@@ -11,8 +11,10 @@ The **App store** shows installed and available versions from the signed [Androi
 1. Open the [AfroSoftware APK](https://afrosoftware.com/downloads/android/AfroSoftware.apk) on a phone running Android 9 or later and confirm installation.
 2. Tap **Account** to sign in with Google through your default browser. Match the approval code, approve the phone and return to the Suite.
 3. Choose **Download APK** to save a verified copy. Use **Downloads** to find saved packages or **Save APK as…** to export one to a folder you choose.
-4. Choose **Install** or **Update**. Android asks for installation-source permission on first use and confirms each installation. A normal in-place update preserves app data.
+4. Choose **Download & install** or **Download & update**. Android asks for installation-source permission on first use and confirms each installation. An in-place update preserves app data.
 5. Tap **Open** to launch an app or **Manage app** for uninstall and Android’s app settings, including Force stop.
+
+The Suite checks for updates and downloads them for installed apps on unmetered connections. Open **Updates** to apply them and **Update settings** to change automatic downloads or enable notifications.
 
 | Android app | What you can do |
 | --- | --- |

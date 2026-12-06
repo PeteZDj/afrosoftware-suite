@@ -7,20 +7,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [device, applications]
+        include:
+          - {api: 29, check: device}
+          - {api: 29, check: applications}
+          - {api: 30, check: applications}
+          - {api: 35, check: device}
+          - {api: 35, check: applications}
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Fetch verified release APKs
+        if: matrix.check == 'applications'
         run: |
           mkdir -p "$RUNNER_TEMP/apks"
+          sdkmanager "build-tools;36.0.0" >/dev/null
           python3 android/qa/device.py fetch "$RUNNER_TEMP/apks"
+      - name: Fetch verified Suite and installer fixtures
+        if: matrix.check == 'device'
+        run: |
+          mkdir -p "$RUNNER_TEMP/apks"
+          sdkmanager "build-tools;36.0.0" >/dev/null
+          python3 android/qa/device.py fetch "$RUNNER_TEMP/apks" com.afrosoftware.suite com.afrosoftware.desksync com.afrosoftware.ispvu
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true
@@ -28,6 +41,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: android-${{ matrix.check }}-screens
+          name: android-${{ matrix.api }}-${{ matrix.check }}-results
           path: android-device-screens
           if-no-files-found: ignore

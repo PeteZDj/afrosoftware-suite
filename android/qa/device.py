@@ -1,5 +1,6 @@
 """Exercise the released APKs, including Android's installer handoff."""
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -14,6 +15,7 @@ import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[2]
 folder = Path(sys.argv[2])
 apps = json.loads((root / "release/android-products.json").read_text(encoding="utf-8-sig"))
+baselines = json.loads((root / "android/qa/upgrade-baselines.json").read_text(encoding="utf-8-sig"))
 store = "com.afrosoftware.suite"
 isp = "com.afrosoftware.ispvu"
 voice = "com.afrosoftware.voicepage"
@@ -22,28 +24,76 @@ def download(url):
     request=urllib.request.Request(url,headers={"User-Agent":"AfroSoftware-Android-QA/1.0 (+https://afrosoftware.com/software)"})
     return urllib.request.urlopen(request,timeout=90)
 
-def fetch():
-    with download("https://afrosoftware.com/downloads/android/catalog.json") as source:
-        manifest=json.load(source)
+def verify_catalog(manifest, name):
     payload = base64.b64decode(manifest["payload"], validate=True)
-    (folder/"payload").write_bytes(payload)
-    (folder/"sig").write_bytes(base64.b64decode(manifest["signature"], validate=True))
-    subprocess.run(["openssl","dgst","-sha256","-verify",str(root/"android/src/main/assets/release-public.pem"),"-signature",str(folder/"sig"),str(folder/"payload")],check=True)
-    live = json.loads(payload)
-    assert live["channel"] == "afrosoftware-android-v1" and live["apps"] == apps
-    with download("https://afrosoftware.com/downloads/android/com.afrosoftware.suite/2/AfroSoftware-1.0.1.apk") as source:
-        baseline=source.read(12_000_000)
-    assert hashlib.sha256(baseline).hexdigest()=="21affed2932e4ac73b4d3b4fc44ce81df484833d33c3e15cc1f403808b44b961"
-    (folder/"old-store.apk").write_bytes(baseline)
+    payload_path = folder / (name + ".payload")
+    signature_path = folder / (name + ".sig")
+    payload_path.write_bytes(payload)
+    signature_path.write_bytes(base64.b64decode(manifest["signature"], validate=True))
+    subprocess.run(["openssl", "dgst", "-sha256", "-verify",
+                    str(root / "android/src/main/assets/release-public.pem"),
+                    "-signature", str(signature_path), str(payload_path)], check=True)
+    channel = json.loads(payload)
+    assert channel["channel"] == "afrosoftware-android-v1"
+    return channel["apps"]
+
+def verified_apk(app, release, target):
+    for attempt in range(3):
+        try:
+            with download(release["url"]) as src, target.open("wb") as out:
+                while data := src.read(1024 * 1024):
+                    out.write(data)
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+    with target.open("rb") as data:
+        assert hashlib.file_digest(data, "sha256").hexdigest() == release["sha256"], release["url"]
+    if "bytes" in release:
+        assert target.stat().st_size == release["bytes"], release["url"]
+    tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/36.0.0"
+    cert = subprocess.check_output([tools / "apksigner", "verify", "--min-sdk-version", "29",
+                                    "--print-certs", target], text=True)
+    signers = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([a-f0-9]+)$", cert, re.M)
+    assert signers == [app["certificate"]], str(target)
+    badging = subprocess.check_output([tools / "aapt", "dump", "badging", target], text=True)
+    assert f"name='{app['package']}' versionCode='{release['code']}'" in badging.splitlines()[0], str(target)
+    if "version" in release:
+        assert f"versionName='{release['version']}'" in badging.splitlines()[0], str(target)
+        assert f"sdkVersion:'{release['minSdk']}'" in badging, str(target)
+        native = next((line for line in badging.splitlines() if line.startswith("native-code:")), "")
+        assert sorted(re.findall(r"'([^']+)'", native)) == sorted(release["abis"]), str(target)
+    print("Verified APK", target.name, "versionCode", release["code"], flush=True)
+
+def fetch():
+    candidate = json.loads((root / "release/android-catalog.json").read_text(encoding="utf-8-sig"))
+    assert verify_catalog(candidate, "candidate") == apps
+    with download("https://afrosoftware.com/downloads/android/catalog.json") as source:
+        live = verify_catalog(json.load(source), "public")
+    # The candidate may still be staged. Every other row must resolve to the current public binary.
+    published = {app["package"]: app for app in live}
+    assert set(published) == {app["package"] for app in apps}
     for app in apps:
-        target = folder/(app["package"]+".apk")
-        with download(app["url"]) as src, target.open("wb") as out:
-            while data := src.read(1024*1024):
-                out.write(data)
-        with target.open("rb") as data:
-            assert hashlib.file_digest(data,"sha256").hexdigest() == app["sha256"]
-        assert target.stat().st_size == app["bytes"]
-        print("Verified",app["name"],app["version"],flush=True)
+        if app["package"] == store:
+            continue
+        public = published[app["package"]]
+        for key in ("url", "code", "bytes", "sha256", "certificate"):
+            assert public[key] == app[key], (app["package"], key)
+
+    def verify(app):
+        pkg = app["package"]
+        icons = list((root / "android/src/main/res").glob("drawable*/icon_" + pkg.replace(".", "_") + ".*"))
+        assert len(icons) == 1, f"Expected one launcher icon for {pkg}: {icons}"
+        verified_apk(app, app, folder / (pkg + ".apk"))
+        if pkg in baselines:
+            older = baselines[pkg]
+            assert older["code"] < app["code"]
+            verified_apk(app, older, folder / (pkg + ".old.apk"))
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        requested = set(sys.argv[3:])
+        list(pool.map(verify, [app for app in apps if not requested or app["package"] in requested]))
 
 def adb(*args,timeout=45):
     return subprocess.check_output(["adb",*args],text=True,errors="replace",timeout=timeout).strip()
@@ -116,14 +166,10 @@ def screenshot(name):
 def device():
     adb("shell","wm","size","1080x2200")
     adb("shell","wm","density","300")
-    assert "Success" in adb("install",str(folder/"old-store.apk"))
+    assert "Success" in adb("install",str(folder/(store+".old.apk")))
+    install(store)
     launch(store)
-    wait_for(lambda n:n.get("class")=="android.webkit.WebView",60)
-    tap(wait_for(lambda n:n.get("content-desc")=="Website options"))
-    click_text("Games")
-    wait_for(lambda n:n.get("class")=="android.webkit.WebView",50)
-    wait_for(lambda n:has(n,"games") and n.get("class") not in ("android.widget.PopupWindow",),65)
-    click_text("App store")
+    check_version(store, next(app["code"] for app in apps if app["package"] == store))
     store_button("Install ISPvu");screenshot("afrosoftware-store")
     # The user deliberately chooses an app. Android checks permission before handing it to Package Installer.
     tap(store_button("Install ISPvu"))
@@ -138,43 +184,73 @@ def device():
         if isp in adb("shell","pm","list","packages",isp):break
         time.sleep(1)
     assert "package:" in adb("shell","pm","path",isp)
-    tap(wait_for(lambda n:n.get("text","").lower()=="done" and "packageinstaller" in n.get("package","")))
-    tap(store_button("Open ISPvu"));click_text("Run connection test")
+    # Returning a result can dismiss the installer immediately on some Android versions.
+    tap(wait_for(lambda n: n.get("content-desc") == "Open ISPvu" or
+                 (n.get("text","").lower() == "done" and "packageinstaller" in n.get("package",""))))
+    if any(n.get("content-desc") == "Open ISPvu" for n in nodes()):
+        tap(store_button("Open ISPvu"))
+    click_text("Run connection test")
     wait_for(lambda n:has(n,"Test complete"),100)
     wait_for(lambda n:has(n,"Mbps"));screenshot("ispvu-result");print("Passed ISPvu real transfer test",flush=True)
     adb("shell","input","keyevent","KEYCODE_HOME")
     launch(store)
     tap(wait_for(lambda n:n.get("class")=="android.widget.Button" and n.get("text","").lower()=="app store"))
-    tap(store_button("Update AfroSoftware"))
+    sync = "com.afrosoftware.desksync"
+    sync_app = next(app for app in apps if app["package"] == sync)
+    assert "Success" in adb("install", str(folder / (sync + ".old.apk")), timeout=180)
+    check_version(sync, baselines[sync]["code"])
+    if int(adb("shell", "getprop", "ro.build.version.sdk")) >= 33:
+        adb("shell", "pm", "grant", store, "android.permission.POST_NOTIFICATIONS")
+    # First start registered the same persisted job Android runs on unmetered networks.
+    assert "Running job" in adb("shell", "cmd", "jobscheduler", "run", "-f", store, "120")
+    end = time.monotonic() + 180
+    while time.monotonic() < end:
+        log = adb("shell", "dumpsys", "notification")
+        if "pkg=" + store in log and "channel=app_updates" in log:
+            break
+        time.sleep(3)
+    else:
+        raise AssertionError("Background download did not post the update notification")
+    adb("shell", "am", "start", "-a", store + ".OPEN_UPDATES", "-n", store + "/.MainActivity")
+    button = store_button("Update DeskSync")
+    assert button.get("text") == "Update", "The package was not already downloaded"
+    tap(button)
     confirm=wait_for(lambda n:n.get("text","").lower() in ("install","update") and "packageinstaller" in n.get("package",""),90)
     tap(confirm)
-    latest=next(app["code"] for app in apps if app["package"]==store)
+    latest=sync_app["code"]
     end=time.monotonic()+60
-    while time.monotonic()<end and f"versionCode={latest} " not in adb("shell","dumpsys","package",store):
+    while time.monotonic()<end and not has_version(sync, latest):
         time.sleep(1)
-    assert f"versionCode={latest} " in adb("shell","dumpsys","package",store)
-    print(f"Android installed the store update, versionCode={latest}.",flush=True)
-    # Wait for the external installer to finish before reopening the replaced process.
-    try:
-        done=wait_for(lambda n:n.get("text","").lower()=="done" and "packageinstaller" in n.get("package",""),15)
-        tap(done)
-    except AssertionError:
-        pass  # Some Android builds leave the installer automatically after a self-update.
-    adb("shell","input","keyevent","KEYCODE_HOME")
-    adb("shell","am","force-stop",store)
-    launch(store);click_text("App store");store_button("Open ISPvu");screenshot("afrosoftware-store")
-    print("Passed the store's own signed update through Android Package Installer.",flush=True)
+    check_version(sync, latest)
+    print(f"Background download, notification and confirmed DeskSync upgrade to versionCode {latest} passed", flush=True)
     assert_no_crashes()
 
 def applications():
     adb("shell","wm","size","1080x2200")
     adb("shell","wm","density","300")
     failed=[]
+    installed = []
+    upgraded = []
+    skipped = []
+    sdk = int(adb("shell", "getprop", "ro.build.version.sdk"))
+    abis = set(adb("shell", "getprop", "ro.product.cpu.abilist").split(","))
+    print("Device API", sdk, "ABIs", sorted(abis), flush=True)
     for app in apps:
         pkg=app["package"]
+        if sdk < app["minSdk"] or (app["abis"] and abis.isdisjoint(app["abis"])):
+            skipped.append(pkg)
+            print("Incompatible with test device", pkg, app["abis"], flush=True)
+            continue
         try:
             adb("shell","input","keyevent","KEYCODE_HOME")
+            if pkg in baselines:
+                assert "Success" in adb("install", str(folder / (pkg + ".old.apk")), timeout=180)
+                check_version(pkg, baselines[pkg]["code"])
             install(pkg);launch(pkg)
+            check_version(pkg, app["code"])
+            installed.append(pkg)
+            if pkg in baselines:
+                upgraded.append(pkg)
             if pkg==voice:
                 click_text("The listening room");wait_for(lambda n:has(n,"Page 1 of"));wait_for(lambda n:has(n,"Amara"));screenshot("voicepage-reader")
             if pkg=="com.afrosoftware.maildesk":
@@ -183,10 +259,21 @@ def applications():
             print(f"{pkg}: {error}",flush=True)
             screenshot("failure-"+pkg)
             failed.append(pkg)
+    report = dict(api=sdk, abis=sorted(abis), installed=installed, upgraded=upgraded, skipped=skipped, failed=failed)
+    out = Path("android-device-screens")
+    out.mkdir(exist_ok=True)
+    (out / "report.json").write_text(json.dumps(report, indent=2))
+    print(json.dumps(report), flush=True)
     assert not failed,"Launch checks failed for "+", ".join(failed)
     launch(store);click_text("App store");store_button("Open ISPvu")
     assert_no_crashes()
     print("Passed installed-state detection and individual application launch checks.",flush=True)
+
+def has_version(package, code):
+    return re.search(rf"\bversionCode={code}\b", adb("shell", "dumpsys", "package", package)) is not None
+
+def check_version(package, code):
+    assert has_version(package, code), f"{package} did not report versionCode {code}"
 
 def assert_no_crashes():
     crash=adb("logcat","-b","crash","-d","-t","1500")

@@ -1,0 +1,47 @@
+{
+  "xyz.lifeman.app": {
+    "url": "https://lifeman.xyz/downloads/lifeman-1.1.0.apk",
+    "sha256": "204919450b3fba5c1e2df9d373a47a6ab37c7e4bade288a3bf671a2426edec18",
+    "code": 2
+  },
+  "xyz.lifeman.todo": {
+    "url": "https://lifeman.xyz/downloads/todo-lifeman-1.0.0.apk",
+    "sha256": "ec183260121c74604539a251e4e66a2bca93921a8227246f48fbac96f636be49",
+    "code": 1
+  },
+  "xyz.workgrids.mobile": {
+    "url": "https://workgrids.xyz/downloads/WorkGrids-Android-1.2.1.apk",
+    "sha256": "078d7053133149cc0d92ead6a8a74b4534305443771587a753859539dafb9de2",
+    "code": 4
+  },
+  "com.personalos.app": {
+    "url": "https://lifeman.xyz/downloads/personalos-1.7.0.apk",
+    "sha256": "fba00874c47fe2a3d7eda87edc9a051c1bd4b8cc79d5798d8a60a0bb675d96bc",
+    "code": 10
+  },
+  "app.docall.rn": {
+    "url": "https://docall.app/downloads/docall-2.5.0.apk",
+    "sha256": "3bb618a126bcc8a401cbc54322b3bae0db88687a6153c3471f58bdee8b11d493",
+    "code": 6
+  },
+  "ke.kuza.rn": {
+    "url": "https://kuza.ke/dl/kuza.apk",
+    "sha256": "15498823f0f5212e7de477dd7a79e6a81ae3bc867996ce1757c92b04ab88b23a",
+    "code": 2
+  },
+  "xyz.foodlog.app": {
+    "url": "https://foodlog.xyz/downloads/foodlog-1.8.0.apk",
+    "sha256": "417429227b797566465c8782905f28d47d20b33a3ab1e69383ea4e7b28d5e295",
+    "code": 13
+  },
+  "com.afrosoftware.suite": {
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.suite/7/AfroSoftware-1.1.2.apk",
+    "sha256": "77832207547d073d799af17c65db77351777a3f19f03f8bfb86d3600cc5107ee",
+    "code": 7
+  },
+  "com.afrosoftware.desksync": {
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.desksync/2/DeskSync-Android-0.2.0.apk",
+    "sha256": "e30d76ee59d7ed2af46441c137f642fbf0d92a546078c61226cca88c96e5db48",
+    "code": 2
+  }
+}

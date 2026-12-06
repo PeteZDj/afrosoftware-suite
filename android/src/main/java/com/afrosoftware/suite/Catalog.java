@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
 import android.util.AtomicFile;
 import android.util.Base64;
@@ -14,26 +15,42 @@ import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 final class Catalog {
     static final String FEED="https://afrosoftware.com/downloads/android/catalog.json";
     static final int MAX_CATALOG=256*1024;
+    private static final Object CATALOG_LOCK = new Object();
+    private static final Map<String, ReentrantLock> DOWNLOAD_LOCKS = new ConcurrentHashMap<>();
     static final class App {
         final String name, id, version, description, url, hash, signer, site;
         final long code, bytes;
         final int minSdk;
+        final List<String> abis = new ArrayList<>();
         App(JSONObject row) throws JSONException {
             name=row.getString("name"); id=row.getString("package"); version=row.getString("version");
             code=row.getLong("code"); description=row.getString("description"); bytes=row.getLong("bytes");
             hash=row.getString("sha256"); signer=row.getString("certificate"); url=row.getString("url");
             minSdk=row.optInt("minSdk", 1);
             site=row.optString("site", "");
+            JSONArray architectures = row.optJSONArray("abis");
+            if (architectures != null) {
+                for (int i = 0; i < architectures.length(); i++) abis.add(architectures.getString(i));
+            }
             Uri uri=Uri.parse(url);
             if(!id.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+") || code<1 ||
                bytes<1 || bytes>500_000_000L || !hash.matches("[0-9a-f]{64}") || !signer.matches("[0-9a-f]{64}") ||
                minSdk<1 || minSdk>1000 || !allowedDownload(uri))throw new JSONException("Invalid Android release");
         }
-        boolean supported() { return android.os.Build.VERSION.SDK_INT >= minSdk; }
+        String compatibilityError() {
+            if (Build.VERSION.SDK_INT < minSdk) return "Requires Android API " + minSdk + " or later.";
+            if (!abis.isEmpty() && Collections.disjoint(abis, Arrays.asList(Build.SUPPORTED_ABIS))) {
+                return "This APK is unavailable for your device's processor.";
+            }
+            return null;
+        }
+        boolean supported() { return compatibilityError() == null; }
         boolean hasSite() { Uri link=Uri.parse(site);return "https".equals(link.getScheme())&&link.getHost()!=null&&link.getUserInfo()==null; }
     }
     static boolean allowedDownload(Uri uri) {
@@ -44,7 +61,14 @@ final class Catalog {
     }
     final Context context;
     final AtomicFile cache;
-    Catalog(Context context) { this.context=context; cache=new AtomicFile(new File(context.getFilesDir(),"android-catalog.json")); }
+    Catalog(Context context) {
+        this.context = context.getApplicationContext();
+        cache = new AtomicFile(new File(context.getFilesDir(), "android-catalog.json"));
+    }
+    PackageInfo installed(String id) {
+        try { return context.getPackageManager().getPackageInfo(id, 0); }
+        catch (PackageManager.NameNotFoundException missing) { return null; }
+    }
     static byte[] read(InputStream stream,int limit) throws IOException {
         try(InputStream in=stream; ByteArrayOutputStream out=new ByteArrayOutputStream()) {
             byte[] buf=new byte[8192]; int n;
@@ -67,7 +91,9 @@ final class Catalog {
         for(int i=0;i<array.length();i++){App app=new App(array.getJSONObject(i));if(!ids.add(app.id))throw new IOException("Duplicate package");apps.add(app);}
         return apps;
     }
-    List<App> cached() throws Exception { return verify(read(cache.openRead(),MAX_CATALOG)); }
+    List<App> cached() throws Exception {
+        synchronized (CATALOG_LOCK) { return verify(read(cache.openRead(), MAX_CATALOG)); }
+    }
     static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
         c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setUseCaches(false); c.setInstanceFollowRedirects(false);
@@ -75,11 +101,13 @@ final class Catalog {
         return c;
     }
     List<App> refresh() throws Exception {
-        HttpURLConnection c=open(FEED); byte[] bytes;
-        try{bytes=read(c.getInputStream(),MAX_CATALOG);}finally{c.disconnect();}
-        List<App> apps=verify(bytes); FileOutputStream out=cache.startWrite();
-        try{out.write(bytes);cache.finishWrite(out);}catch(IOException e){cache.failWrite(out);throw e;}
-        return apps;
+        synchronized (CATALOG_LOCK) {
+            HttpURLConnection c=open(FEED); byte[] bytes;
+            try{bytes=read(c.getInputStream(),MAX_CATALOG);}finally{c.disconnect();}
+            List<App> apps=verify(bytes); FileOutputStream out=cache.startWrite();
+            try{out.write(bytes);cache.finishWrite(out);}catch(IOException e){cache.failWrite(out);throw e;}
+            return apps;
+        }
     }
     static String hex(byte[] bytes) {
         StringBuilder b=new StringBuilder(bytes.length*2);
@@ -89,7 +117,7 @@ final class Catalog {
     File destination(App app) throws IOException {
         File downloadRoot=context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
         File dir=new File(downloadRoot==null ? context.getFilesDir() : downloadRoot,"packages");
-        if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cannot prepare download folder");
+        if (!dir.mkdirs() && !dir.isDirectory()) throw new IOException("Cannot prepare download folder");
         String name = app.id+"-"+app.code+"-"+app.hash.substring(0,12)+".apk";
         return new File(dir,name);
     }
@@ -100,7 +128,13 @@ final class Catalog {
     void validate(App app,File file) throws Exception {
         if(file.length()!=app.bytes)throw new IOException("Incomplete download");
         MessageDigest sha=MessageDigest.getInstance("SHA-256");byte[] b=new byte[65536];
-        try(InputStream in=new FileInputStream(file)){int n;while((n=in.read(b))!=-1)sha.update(b,0,n);}
+        try (InputStream in = new FileInputStream(file)) {
+            int n;
+            while ((n = in.read(b)) != -1) {
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Download canceled");
+                sha.update(b, 0, n);
+            }
+        }
         if(!hex(sha.digest()).equals(app.hash))throw new IOException("Download checksum mismatch");
         // Android 10 only collects archive certificates when GET_SIGNATURES is present.
         int flags = PackageManager.GET_SIGNATURES | PackageManager.GET_SIGNING_CERTIFICATES;
@@ -114,10 +148,19 @@ final class Catalog {
     }
     interface Progress {void set(int percent);}
     File download(App app, Progress progress) throws Exception {
-        if (!app.supported()) throw new IOException("This release requires a newer Android version.");
+        String compatibility = app.compatibilityError();
+        if (compatibility != null) throw new IOException(compatibility);
+        ReentrantLock lock = DOWNLOAD_LOCKS.computeIfAbsent(app.id, id -> new ReentrantLock());
+        lock.lockInterruptibly();
+        try { return downloadLocked(app, progress); }
+        finally { lock.unlock(); }
+    }
+    private File downloadLocked(App app, Progress progress) throws Exception {
         File file=destination(app);
         if(file.exists()){
-            try{validate(app,file);return file;}catch(Exception bad){if(!file.delete())throw bad;}
+            try{validate(app,file);return file;}
+            catch (InterruptedIOException canceled) { throw canceled; }
+            catch(Exception bad){if(!file.delete())throw bad;}
         }
         File part=File.createTempFile("download-",".partial.apk",file.getParentFile());
         try{
