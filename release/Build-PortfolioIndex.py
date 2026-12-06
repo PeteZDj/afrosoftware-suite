@@ -1,13 +1,18 @@
 """Refresh the Suite's offline directory from the public AfroSoftware pages."""
 
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
 from html import unescape
 from html.parser import HTMLParser
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 import argparse
 import json
 import re
+
+from PIL import Image
 
 
 ORIGIN = "https://afrosoftware.com"
@@ -25,7 +30,7 @@ class Attributes(HTMLParser):
 
 
 def page(path):
-    with urlopen(ORIGIN + path, timeout=20) as response:
+    with urlopen(Request(ORIGIN + path, headers={"User-Agent": "AfroSoftware Suite directory"}), timeout=20) as response:
         return response.read().decode("utf-8")
 
 
@@ -67,6 +72,47 @@ def read_directory(gallery, website_index):
     return {"logos": list(logos.values()), "websites": sorted(sites.values(), key=lambda entry: entry["name"].casefold())}
 
 
+def add_products(directory):
+    products = json.loads(page("/api/catalog/products"))["products"]
+    directory["games"], directory["mobile"] = [], []
+    for item in products:
+        slug, kind = item["slug"], item["kind"]
+        section = {"App": "apps", "Game": "games", "Software": "software"}.get(kind)
+        if not section or not re.fullmatch(r"[a-zA-Z0-9-]+", slug):
+            continue
+        product_page = f"{ORIGIN}/{section}/{slug}"
+        image = item.get("icon") or item.get("cover") or ""
+        image = asset("/", image) if image else ""
+        releases = {release.get("platform") for release in item.get("releases", [])}
+        mobile = ", ".join(platform for platform in ("Android", "iOS") if platform in releases)
+        record = {"id": slug, "name": item["name"], "description": item.get("description", ""),
+                  "url": product_page, "details": None, "image": image}
+        if kind == "Game":
+            directory["games"].append({**record, "category": item.get("status")})
+        if mobile:
+            directory["mobile"].append({**record, "category": mobile})
+
+
+def make_thumbnail(address):
+    path = ROOT / "src" / "Thumbnails" / (sha256(address.encode()).hexdigest() + ".png")
+    try:
+        with urlopen(Request(address, headers={"User-Agent": "AfroSoftware Suite directory"}), timeout=10) as response:
+            if urlsplit(response.geturl()).netloc != "afrosoftware.com":
+                return False
+            data = response.read(3_000_001)
+        if len(data) > 3_000_000:
+            return False
+        with Image.open(BytesIO(data)) as original:
+            if original.width * original.height > 16_000_000:
+                return False
+            image = original.convert("RGBA")
+            image.thumbnail((330, 130), Image.Resampling.LANCZOS)
+            image.save(path, optimize=True)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--logo-page", type=Path)
@@ -77,7 +123,13 @@ if __name__ == "__main__":
     directory = read_directory(gallery, sites)
     if not directory["logos"] or not directory["websites"]:
         raise SystemExit("Published directory markup changed. Keep the existing Suite directory.")
+    add_products(directory)
+    addresses = {entry["image"] for section in directory.values() for entry in section if entry["image"]}
+    (ROOT / "src" / "Thumbnails").mkdir(exist_ok=True)
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        bundled = sum(pool.map(make_thumbnail, sorted(addresses)))
     with (ROOT / "src" / "portfolio.json").open("w", encoding="utf-8") as output:
         json.dump(directory, output, indent=2, ensure_ascii=False)
         output.write("\n")
-    print(f"{len(directory['logos'])} logos and {len(directory['websites'])} website cards")
+    print(f"{len(directory['logos'])} logos, {len(directory['websites'])} sites, {len(directory['games'])} games, "
+          f"{len(directory['mobile'])} mobile apps, and {bundled}/{len(addresses)} local thumbnails")

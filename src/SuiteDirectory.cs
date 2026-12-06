@@ -7,7 +7,7 @@ namespace AfroSoftware.Desktop;
 
 internal sealed partial class SuiteWindow
 {
-    enum SuiteSection { Apps, Websites, Logos, Account }
+    enum SuiteSection { Apps, Mobile, Games, Websites, Logos, Account }
     const int LogosPerPage = 20;
     readonly Portfolio directory = Portfolio.Read();
     readonly Dictionary<SuiteSection,Button> tabs = new();
@@ -33,10 +33,11 @@ internal sealed partial class SuiteWindow
 
     void AddDirectoryControls(Panel top)
     {
-        var bar = new FlowLayoutPanel { Location = new Point(20, 78), Size = new Size(455, 39), WrapContents = false };
+        var bar = new FlowLayoutPanel { Location = new Point(20, 78), Size = new Size(620, 39), WrapContents = false };
         foreach (SuiteSection item in Enum.GetValues<SuiteSection>())
         {
-            var tab = new Button { Text = item.ToString(), Size = new Size(99, 32), Margin = new Padding(3, 0, 3, 0) };
+            var tab = new Button { Text = item == SuiteSection.Mobile ? "Mobile Apps" : item.ToString(),
+                Size = new Size(94, 32), Margin = new Padding(3, 0, 3, 0) };
             tab.Click += (_, _) => { section = item; logoPage = 0; if (search.TextLength > 0) search.Clear(); else RenderDirectory(); };
             bar.Controls.Add(tab);
             tabs.Add(item, tab);
@@ -51,7 +52,7 @@ internal sealed partial class SuiteWindow
         top.Controls.AddRange([profileButton, accountProbe]);
         void PositionHeader()
         {
-            search.Location = new Point(top.Width - 243, 82);
+            search.Location = new Point(top.Width - 243, 124);
             profileButton.Location = new Point(top.Width - 65, 19);
         }
         top.Resize += (_, _) => PositionHeader();
@@ -148,6 +149,14 @@ internal sealed partial class SuiteWindow
 
     void RenderDirectory()
     {
+        cards.SuspendLayout();
+        directoryBar.SuspendLayout();
+        try { RenderSection(); }
+        finally { directoryBar.ResumeLayout(); cards.ResumeLayout(); }
+    }
+
+    void RenderSection()
+    {
         PaintTabs();
         updatesOnly.Visible = section == SuiteSection.Apps;
         sync.Visible = section is SuiteSection.Apps or SuiteSection.Account;
@@ -155,9 +164,36 @@ internal sealed partial class SuiteWindow
         switch (section)
         {
             case SuiteSection.Apps: RenderApps(); break;
+            case SuiteSection.Mobile: RenderProducts(directory.Mobile, "mobile apps"); break;
+            case SuiteSection.Games: RenderProducts(directory.Games, "games"); break;
             case SuiteSection.Websites: RenderWebsites(); break;
             case SuiteSection.Logos: RenderLogos(); break;
             case SuiteSection.Account: RenderAccount(); break;
+        }
+    }
+
+    void RenderProducts(PortfolioEntry[] entries, string sectionName)
+    {
+        ResetShelf(false);
+        var visible = entries.Where(item => Matches(item.Name, item.Description, item.Category)).ToArray();
+        footer.Text = $"{visible.Length} {sectionName}";
+        foreach (var item in visible)
+        {
+            var panel = Card(RowWidth, 104);
+            var art = AddBrand(panel, Portfolio.AppLogo(item.Id) ?? Portfolio.Thumbnail(item.Image), item.Name, 12, 14, 66, 66);
+            if (art.Image is null && item.Image.Length > 0) FillImage(art, item.Image);
+            panel.Controls.Add(CardTitle(item.Name, 91, 10));
+            var description = new Label { Text = item.Description, Location = new Point(91, 34),
+                AutoEllipsis = true, Height = 42, ForeColor = Color.FromArgb(64,87,82) };
+            panel.Resize += (_, _) => description.Width = Math.Max(160, panel.Width - 256);
+            description.Width = Math.Max(160, panel.Width - 256);
+            panel.Controls.Add(description);
+            if (!string.IsNullOrWhiteSpace(item.Category))
+                panel.Controls.Add(new Label { Text = item.Category, AutoSize = true, Location = new Point(91, 77), ForeColor = Color.Teal });
+            var open = LinkButton("Product page", item.Url, new Point(panel.Width - 135, 34), new Size(118, 34));
+            open.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            panel.Controls.Add(open);
+            cards.Controls.Add(panel);
         }
     }
 
@@ -267,7 +303,7 @@ internal sealed partial class SuiteWindow
         foreach (var site in websites)
         {
             var panel = Card(RowWidth, 84);
-            var picture = AddBrand(panel, Portfolio.AppLogo(site.Id), site.Name, 12, 15, 54, 54);
+            var picture = AddBrand(panel, Portfolio.AppLogo(site.Id) ?? Portfolio.Thumbnail(site.Image), site.Name, 12, 15, 54, 54);
             if (picture.Image is null) FillImage(picture, site.Image);
             panel.Controls.Add(CardTitle(site.Name, 80, 12));
             var domain = new Uri(site.Url).Host;
@@ -299,7 +335,8 @@ internal sealed partial class SuiteWindow
         foreach (var logo in logos.Skip(logoPage * LogosPerPage).Take(LogosPerPage))
         {
             var panel = Card(180, 126);
-            FillImage(AddBrand(panel, null, logo.Name, 7, 7, 164, 62), logo.Image);
+            var picture = AddBrand(panel, Portfolio.Thumbnail(logo.Image), logo.Name, 7, 7, 164, 62);
+            if (picture.Image is null) FillImage(picture, logo.Image);
             var open = LinkButton(logo.Name, logo.Url, new Point(7, 76), new Size(164, 40));
             open.AccessibleDescription = "Open original logo";
             locations.SetToolTip(open, logo.Name);

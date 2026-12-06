@@ -1,10 +1,12 @@
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace AfroSoftware.Desktop;
 
 internal sealed record PortfolioEntry(string Id, string Name, string Description, string Image, string Url, string? Details, string? Category);
-internal sealed record Portfolio(PortfolioEntry[] Logos, PortfolioEntry[] Websites)
+internal sealed record Portfolio(PortfolioEntry[] Logos, PortfolioEntry[] Websites, PortfolioEntry[] Games, PortfolioEntry[] Mobile)
 {
     static readonly Assembly Resources = typeof(Portfolio).Assembly;
     static readonly HttpClient Images = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(9) };
@@ -17,6 +19,15 @@ internal sealed record Portfolio(PortfolioEntry[] Logos, PortfolioEntry[] Websit
     public static Bitmap? AppLogo(string id)
     {
         using var stream = Resources.GetManifestResourceStream("brands." + id + ".png");
+        if (stream is null) return null;
+        using var source = Image.FromStream(stream);
+        return new Bitmap(source);
+    }
+
+    public static Bitmap? Thumbnail(string address)
+    {
+        var key = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(address)));
+        using var stream = Resources.GetManifestResourceStream("thumbnails." + key + ".png");
         if (stream is null) return null;
         using var source = Image.FromStream(stream);
         return new Bitmap(source);

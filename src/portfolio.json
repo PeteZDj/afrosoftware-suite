@@ -787,5 +787,297 @@
       "details": "https://afrosoftware.com/websites/zawadihub-com/",
       "category": "market"
     }
+  ],
+  "games": [
+    {
+      "id": "african-trillionaire",
+      "name": "African Trillionaire",
+      "description": "Start with a tiny business and build a continent-spanning empire across agriculture, logistics, property, media, technology, energy and manufacturing — with debt, competition and real business risk.",
+      "url": "https://afrosoftware.com/games/african-trillionaire",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/african-trillionaire-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "air-force-africa",
+      "name": "Air Force Africa: The First Front",
+      "description": "A combat flight game about building an air force rather than inheriting one, following the repair workshops, trainers and prototypes that turn a handful of imported aircraft into an industry.",
+      "url": "https://afrosoftware.com/games/air-force-africa",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/air-force-africa-poster.webp?v=catalog-v3",
+      "category": "Concept"
+    },
+    {
+      "id": "alternate-africa-frontlines",
+      "name": "Alternate Africa: Frontlines",
+      "description": "A large-battle FPS set across the Second Italo-Ethiopian War and the African campaigns of the Second World War, following the engineers, machinists and soldiers who built a supply chain out of railway workshops.",
+      "url": "https://afrosoftware.com/games/alternate-africa-frontlines",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/frontlines-poster.webp?v=catalog-v3",
+      "category": "Concept"
+    },
+    {
+      "id": "animal-x",
+      "name": "Animal X: Safari Quest",
+      "description": "Control a team of powerful animals across a vast African ecosystem threatened by poachers, environmental collapse and a mysterious force disturbing the balance of nature.",
+      "url": "https://afrosoftware.com/games/animal-x",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/animal-x-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "bitcoin-mining-empire",
+      "name": "Bitcoin Mining Empire",
+      "description": "Begin with one outdated mining computer and grow into international data centres — managing rigs, electricity, cooling, hardware failure, cybersecurity and a simulated market.",
+      "url": "https://afrosoftware.com/games/bitcoin-mining-empire",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/bitcoin-mining-empire-poster.webp?v=catalog-v3",
+      "category": "Concept"
+    },
+    {
+      "id": "boxman",
+      "name": "Boxman",
+      "description": "In a bright geometric world where men are rectangles and women are circles, Boxman is born square — visibly different from everyone else. Armed with two pistols and a sword, he fights to discover why society fears shapes that do not conform.",
+      "url": "https://afrosoftware.com/games/boxman",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/boxman-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "dj24-sd",
+      "name": "DJ24 SD: DJ Battle 1",
+      "description": "Explore Planet Ongaku from a top-down view, assemble a four-person DJ squad — Sync, Tempo, Nova and Striker — and challenge members of the corrupted Sick 52.",
+      "url": "https://afrosoftware.com/games/dj24-sd",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/dj24-sd-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "dj24-xd",
+      "name": "DJ24 XD: Deck 52",
+      "description": "Planet Ongaku is dying. The DJ24 receive 400 Resonance Tasks under Mission Possible — every mission restores part of the world, repairs a community, or reveals why previous attempts failed.",
+      "url": "https://afrosoftware.com/games/dj24-xd",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/dj24-xd-poster.webp?v=catalog-v3",
+      "category": "Concept"
+    },
+    {
+      "id": "earth-go-hard",
+      "name": "Earth Go Hard",
+      "description": "An alien force expects Earth to surrender quickly. Instead, humanity becomes unpredictable and difficult to defeat — fighting through soldiers, civilians, scientists and resistance fighters.",
+      "url": "https://afrosoftware.com/games/earth-go-hard",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/earth-go-hard-poster.webp?v=catalog-v3",
+      "category": "Concept"
+    },
+    {
+      "id": "godriving",
+      "name": "GoDriving: Driving School Africa",
+      "description": "A driving-learning platform built around African roads, vehicles, signs and real traffic conditions — theory tests, driving simulations, parking, roundabouts and country-specific packs.",
+      "url": "https://afrosoftware.com/games/godriving",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/godriving-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "hawkin",
+      "name": "HawkIn: The Hungry Hawk Adventure",
+      "description": "Control a clever hawk surviving by stealing food, collecting supplies and building the greatest nest in the region across 50 handcrafted missions.",
+      "url": "https://afrosoftware.com/games/hawkin",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/hawkin-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "katana-kitties-xs",
+      "name": "Katana Kitties XS",
+      "description": "A focused 1v1 fighting game starring warriors from the wider Katana Kitties universe — sword clashes, counters, substitutions and special techniques in compact destructible arenas.",
+      "url": "https://afrosoftware.com/games/katana-kitties-xs",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/katana-kitties-xs-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "katana-kitties-nine-lives",
+      "name": "Katana Kitties: Nine Lives",
+      "description": "A disgraced feline warrior receives nine chances to defeat the masters responsible for destroying their clan across 24 handcrafted stages and bosses.",
+      "url": "https://afrosoftware.com/games/katana-kitties-nine-lives",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/katana-kitties-nine-lives-poster.webp?v=catalog-v3",
+      "category": "Concept"
+    },
+    {
+      "id": "katana-kitties-paw",
+      "name": "Katana Kitties: Way of the Paw",
+      "description": "A hidden feline civilization has learned to stand upright, wield weapons and form martial-arts clans. Train under different masters, learn sword disciplines, and uncover the origin of the forbidden Standing Art.",
+      "url": "https://afrosoftware.com/games/katana-kitties-paw",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/katana-kitties-paw-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    },
+    {
+      "id": "matatu-inc",
+      "name": "Matatu Inc.",
+      "description": "Start with one matatu and grow it into a major transport company — buy and customize vehicles, create routes, hire crews, manage repairs and fuel, and compete for passengers across cities.",
+      "url": "https://afrosoftware.com/games/matatu-inc",
+      "details": null,
+      "image": "https://afrosoftware.com/images/games/matatu-inc-poster.webp?v=catalog-v3",
+      "category": "In Development"
+    }
+  ],
+  "mobile": [
+    {
+      "id": "afrosports",
+      "name": "AfroSports",
+      "description": "School sports, match broadcasts and athlete profiles in one sports platform.",
+      "url": "https://afrosoftware.com/apps/afrosports",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/afrosports-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "animation-dictionary",
+      "name": "Animation Dictionary",
+      "description": "A searchable motion and animation reference library for creative projects.",
+      "url": "https://afrosoftware.com/apps/animation-dictionary",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/animation-dictionary-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "desksync",
+      "name": "Desksync",
+      "description": "Keep selected files and folders in two-way sync on Windows, Mac, Linux and Android. Link phone storage to the dedicated Android folder and keep offline copies on each device.",
+      "url": "https://afrosoftware.com/software/desksync",
+      "details": null,
+      "image": "https://afrosoftware.com/images/desksync/icon.svg",
+      "category": "Android"
+    },
+    {
+      "id": "dj24",
+      "name": "DJ24",
+      "description": "The DJ booking marketplace — hire DJs, plan events, and book sound, lighting & MC services across Africa.",
+      "url": "https://afrosoftware.com/apps/dj24",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/dj24-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "docall",
+      "name": "DoCall",
+      "description": "A customer service calling platform with smart routing, voice calls and an Android companion.",
+      "url": "https://afrosoftware.com/apps/docall",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/docall-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "foodlog",
+      "name": "FoodLog",
+      "description": "Nutrition made legible — log meals, inspect nutrients, attach photos, and see patterns across the year.",
+      "url": "https://afrosoftware.com/apps/foodlog",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/foodlog-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "godriving",
+      "name": "GoDriving",
+      "description": "Driving school management and online learning platform for instructors and learners across Africa.",
+      "url": "https://afrosoftware.com/apps/godriving",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/godriving-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "itunda",
+      "name": "Itunda",
+      "description": "A digital platform connecting communities with essential services and local solutions.",
+      "url": "https://afrosoftware.com/apps/itunda",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/itunda-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "kuza",
+      "name": "Kuza",
+      "description": "African film distribution and streaming platform — watch, earn, and support African cinema.",
+      "url": "https://afrosoftware.com/apps/kuza",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/kuza-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "personalos",
+      "name": "PersonalOS",
+      "description": "Your whole life in one operating system — Today dashboard, Todo Cloud, Life in Weeks, health, habits and the 75-day challenge, synced across web and Android.",
+      "url": "https://afrosoftware.com/apps/personalos",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/personalos-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "petezdj",
+      "name": "PeteZDJ",
+      "description": "The creative universe of DJ Pete — music, beats, comics, games, shows and merch under one cosmic roof.",
+      "url": "https://afrosoftware.com/apps/petezdj",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/petezdj-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "pinsend",
+      "name": "PinSend",
+      "description": "A logistics platform for shipments, delivery handoffs and tracking.",
+      "url": "https://afrosoftware.com/apps/pinsend",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/pinsend-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "robotrex",
+      "name": "RoboTrex",
+      "description": "Create, Hire, Render — the gaming and creative collaboration hub powered by AI cloud technology.",
+      "url": "https://afrosoftware.com/apps/robotrex",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/robotrex-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "soundpull",
+      "name": "SoundPull",
+      "description": "Download any Spotify playlist, album, or track as 320kbps MP3 with cover art — pay as you go, own it forever.",
+      "url": "https://afrosoftware.com/apps/soundpull",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/soundpull-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "workgrids",
+      "name": "WorkGrids",
+      "description": "Workforce visibility, transparent time tracking, and productivity performance insights for modern teams.",
+      "url": "https://afrosoftware.com/software/workgrids",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/workgrids-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "yorkxpress",
+      "name": "YorkXpress",
+      "description": "A local shopping and price-comparison prototype with nearby shop discovery, a visible assistant workflow and delivery demonstrations.",
+      "url": "https://afrosoftware.com/apps/yorkxpress",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/yorkxpress-icon.webp",
+      "category": "Android"
+    },
+    {
+      "id": "zawadihub",
+      "name": "ZawadiHub",
+      "description": "Gift registries, group contributions and local gifting.",
+      "url": "https://afrosoftware.com/apps/zawadihub",
+      "details": null,
+      "image": "https://afrosoftware.com/images/products/zawadihub-icon.webp",
+      "category": "Android"
+    }
   ]
 }
