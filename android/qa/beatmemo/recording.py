@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 
 
 def adb(*args):
-    return subprocess.check_output(["adb", *args], text=True, timeout=40).strip()
+    return subprocess.check_output(["adb", *args], text=True, stderr=subprocess.STDOUT, timeout=40).strip()
 
 
 def wait_for(label):
@@ -41,17 +41,29 @@ def tap(label):
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
 
+def start(activity):
+    for attempt in range(5):
+        try:
+            print(adb("shell", "am", "start", "-n", activity), flush=True)
+            return
+        except subprocess.CalledProcessError as failure:
+            print(f"Activity start attempt {attempt + 1}: {failure.output}", flush=True)
+            if attempt == 4:
+                raise
+            time.sleep(2)
+
+
 package = "com.afrosoftware.beatmemo.sync"
 activity = package + "/com.afrosoftware.beatmemo.MainActivity"
 assert "Success" in adb("install", "-g", "prior.apk")
-adb("shell", "am", "start", "-W", "-n", activity)
+start(activity)
 tap("Record a take")
 wait_for("Built-in microphone")
 time.sleep(1)
 tap("Save take")
 wait_for("Play or pause")
 assert "Success" in adb("install", "-r", "-g", "app/build/outputs/apk/localTest/app-localTest.apk")
-adb("shell", "am", "start", "-W", "-n", activity)
+start(activity)
 wait_for("Take")
 tap("Record a take")
 wait_for("Built-in microphone")
