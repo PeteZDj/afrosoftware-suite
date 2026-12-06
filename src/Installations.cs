@@ -1,11 +1,26 @@
 using Microsoft.Win32;
 namespace AfroSoftware.Desktop;
 
-internal sealed record Installation(string Version,string Directory,string? Executable);
+internal sealed record Installation(string Version,string Directory,string? Executable, bool IsWorkspace = false)
+{
+    public void Open()
+    {
+        if (Executable is null) return;
+        var launch = new System.Diagnostics.ProcessStartInfo(Executable) { UseShellExecute = true, WorkingDirectory = Directory };
+        if (IsWorkspace) launch.ArgumentList.Add(Path.Combine(Directory, "desktop.py"));
+        System.Diagnostics.Process.Start(launch);
+    }
+}
 internal static class Installations
 {
     public static Installation? Find(Product item)
     {
+        if (item.Id == "lifeman" && Registry.GetValue(@"HKEY_CURRENT_USER\Software\AfroSoftware\Suite\Locations", "LifeManWorkspace", null) is string workspace &&
+            Path.IsPathFullyQualified(workspace) && File.Exists(Path.Combine(workspace, "desktop.py")))
+        {
+            var launcher = Path.Combine(workspace, ".venv", "Scripts", "pythonw.exe");
+            if (File.Exists(launcher)) return new Installation("", workspace, launcher, IsWorkspace: true);
+        }
         var remembered=Registry.GetValue(@"HKEY_CURRENT_USER\Software\AfroSoftware\Suite\Locations",item.Id,null) as string;
         if(remembered!=null && File.Exists(remembered) && Path.GetFileName(remembered).Equals(item.Executable,StringComparison.OrdinalIgnoreCase))
             return FromFile(remembered);

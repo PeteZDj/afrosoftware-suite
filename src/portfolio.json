@@ -1,0 +1,791 @@
+{
+  "logos": [
+    {
+      "id": "111.pete",
+      "name": "111",
+      "description": "111.pete.ke",
+      "image": "https://afrosoftware.com/logos/assets/111.pete.ke/111.pete.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/111.pete.ke/111.pete.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "a3",
+      "name": "A3 Studios",
+      "description": "a3.ke",
+      "image": "https://afrosoftware.com/logos/assets/a3.ke/a3.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/a3.ke/a3.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "african-trillionaire",
+      "name": "African Trillionaire",
+      "description": "african-trillionaire",
+      "image": "https://afrosoftware.com/logos/collection/african-trillionaire/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/african-trillionaire/current-horizontal.png"
+    },
+    {
+      "id": "afropete",
+      "name": "AfroPete",
+      "description": "afropete.com",
+      "image": "https://afrosoftware.com/logos/assets/afropete.com/afropete.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/afropete.com/afropete.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "afrosoftware",
+      "name": "AfroSoftware",
+      "description": "afrosoftware.com",
+      "image": "https://afrosoftware.com/logos/assets/afrosoftware.com/afrosoftware.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/afrosoftware.com/afrosoftware.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "afrosoftware-suite",
+      "name": "Afrosoftware Suite",
+      "description": "afrosoftware-suite",
+      "image": "https://afrosoftware.com/logos/collection/afrosoftware-suite/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/afrosoftware-suite/current-horizontal.png"
+    },
+    {
+      "id": "afrosports",
+      "name": "AfroSports",
+      "description": "afrosports.xyz",
+      "image": "https://afrosoftware.com/logos/assets/afrosports.xyz/afrosports.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/afrosports.xyz/afrosports.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "afrotree",
+      "name": "AfroTree",
+      "description": "afrotree.xyz",
+      "image": "https://afrosoftware.com/logos/assets/afrotree.xyz/afrotree.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/afrotree.xyz/afrotree.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "air-force-africa",
+      "name": "Air Force Africa: The First Front",
+      "description": "air-force-africa",
+      "image": "https://afrosoftware.com/logos/collection/air-force-africa/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/air-force-africa/current-horizontal.png"
+    },
+    {
+      "id": "alternate-africa-frontlines",
+      "name": "Alternate Africa: Frontlines",
+      "description": "alternate-africa-frontlines",
+      "image": "https://afrosoftware.com/logos/collection/alternate-africa-frontlines/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/alternate-africa-frontlines/current-horizontal.png"
+    },
+    {
+      "id": "animal-x",
+      "name": "Animal X: Safari Quest",
+      "description": "animal-x",
+      "image": "https://afrosoftware.com/logos/collection/animal-x/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/animal-x/current-horizontal.png"
+    },
+    {
+      "id": "animation-dictionary",
+      "name": "Animation Dictionary",
+      "description": "animationdictionary.xyz",
+      "image": "https://afrosoftware.com/logos/assets/animationdictionary.xyz/animationdictionary.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/animationdictionary.xyz/animationdictionary.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "animation-dictionary-desktop",
+      "name": "Animation Dictionary Desktop",
+      "description": "animation-dictionary-desktop",
+      "image": "https://afrosoftware.com/logos/collection/animation-dictionary-desktop/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/animation-dictionary-desktop/current-horizontal.png"
+    },
+    {
+      "id": "avp4",
+      "name": "AVP4",
+      "description": "avp4.com",
+      "image": "https://afrosoftware.com/logos/assets/avp4.com/avp4.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/avp4.com/avp4.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "beach-house-studio",
+      "name": "Beach House Studio",
+      "description": "beach-house-studio",
+      "image": "https://afrosoftware.com/logos/collection/beach-house-studio/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/beach-house-studio/current-horizontal.png"
+    },
+    {
+      "id": "bitcoin-mining-empire",
+      "name": "Bitcoin Mining Empire",
+      "description": "bitcoin-mining-empire",
+      "image": "https://afrosoftware.com/logos/collection/bitcoin-mining-empire/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/bitcoin-mining-empire/current-horizontal.png"
+    },
+    {
+      "id": "boxman",
+      "name": "Boxman",
+      "description": "boxman",
+      "image": "https://afrosoftware.com/logos/collection/boxman/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/boxman/current-horizontal.png"
+    },
+    {
+      "id": "brandu",
+      "name": "BrandU",
+      "description": "brandu.co.ke",
+      "image": "https://afrosoftware.com/logos/assets/brandu.co.ke/brandu.co.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/brandu.co.ke/brandu.co.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "dayson",
+      "name": "Dayson",
+      "description": "dayson.life",
+      "image": "https://afrosoftware.com/logos/collection/dayson/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/dayson/current-horizontal.png"
+    },
+    {
+      "id": "desksync",
+      "name": "Desksync",
+      "description": "desksync",
+      "image": "https://afrosoftware.com/logos/collection/desksync/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/desksync/current-horizontal.png"
+    },
+    {
+      "id": "dianagakuya",
+      "name": "Diana Gakuya",
+      "description": "dianagakuya.com",
+      "image": "https://afrosoftware.com/logos/assets/dianagakuya.com/dianagakuya.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/dianagakuya.com/dianagakuya.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "dj24",
+      "name": "DJ24",
+      "description": "dj24.com",
+      "image": "https://afrosoftware.com/logos/assets/dj24.com/dj24.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/dj24.com/dj24.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "dj24-comics",
+      "name": "DJ24 Network",
+      "description": "dj24.net",
+      "image": "https://afrosoftware.com/logos/assets/dj24.net/dj24.net-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/dj24.net/dj24.net-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "dj24-sd",
+      "name": "DJ24 SD: DJ Battle 1",
+      "description": "dj24-sd",
+      "image": "https://afrosoftware.com/logos/collection/dj24-sd/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/dj24-sd/current-horizontal.png"
+    },
+    {
+      "id": "dj24-xd",
+      "name": "DJ24 XD: Deck 52",
+      "description": "dj24-xd",
+      "image": "https://afrosoftware.com/logos/collection/dj24-xd/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/dj24-xd/current-horizontal.png"
+    },
+    {
+      "id": "docall",
+      "name": "Docall",
+      "description": "docall.app",
+      "image": "https://afrosoftware.com/logos/assets/docall.app/docall.app-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/docall.app/docall.app-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "earth-go-hard",
+      "name": "Earth Go Hard",
+      "description": "earth-go-hard",
+      "image": "https://afrosoftware.com/logos/collection/earth-go-hard/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/earth-go-hard/current-horizontal.png"
+    },
+    {
+      "id": "foodlog",
+      "name": "FoodLog",
+      "description": "foodlog.xyz",
+      "image": "https://afrosoftware.com/logos/assets/foodlog.xyz/foodlog.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/foodlog.xyz/foodlog.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "godriving",
+      "name": "GoDriving",
+      "description": "godriving.xyz",
+      "image": "https://afrosoftware.com/logos/assets/godriving.xyz/godriving.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/godriving.xyz/godriving.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "godriving-game",
+      "name": "GoDriving: Driving School Africa",
+      "description": "godriving-game",
+      "image": "https://afrosoftware.com/logos/collection/godriving-game/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/godriving-game/current-horizontal.png"
+    },
+    {
+      "id": "goflying",
+      "name": "GoFlying",
+      "description": "goflying.xyz",
+      "image": "https://afrosoftware.com/logos/assets/goflying.xyz/goflying.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/goflying.xyz/goflying.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "hawkin",
+      "name": "HawkIn: The Hungry Hawk Adventure",
+      "description": "hawkin",
+      "image": "https://afrosoftware.com/logos/collection/hawkin/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/hawkin/current-horizontal.png"
+    },
+    {
+      "id": "ispvu",
+      "name": "ISPVU",
+      "description": "ispvu.afrosoftware.com",
+      "image": "https://afrosoftware.com/logos/assets/ispvu.afrosoftware.com/ispvu.afrosoftware.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/ispvu.afrosoftware.com/ispvu.afrosoftware.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "itunda",
+      "name": "iTunda",
+      "description": "itunda.org",
+      "image": "https://afrosoftware.com/logos/assets/itunda.org/itunda.org-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/itunda.org/itunda.org-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "katana-kitties-xs",
+      "name": "Katana Kitties XS",
+      "description": "katana-kitties-xs",
+      "image": "https://afrosoftware.com/logos/collection/katana-kitties-xs/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/katana-kitties-xs/current-horizontal.png"
+    },
+    {
+      "id": "katana-kitties-nine-lives",
+      "name": "Katana Kitties: Nine Lives",
+      "description": "katana-kitties-nine-lives",
+      "image": "https://afrosoftware.com/logos/collection/katana-kitties-nine-lives/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/katana-kitties-nine-lives/current-horizontal.png"
+    },
+    {
+      "id": "katana-kitties-paw",
+      "name": "Katana Kitties: Way of the Paw",
+      "description": "katana-kitties-paw",
+      "image": "https://afrosoftware.com/logos/collection/katana-kitties-paw/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/katana-kitties-paw/current-horizontal.png"
+    },
+    {
+      "id": "kuza",
+      "name": "Kuza",
+      "description": "kuza.ke",
+      "image": "https://afrosoftware.com/logos/assets/kuza.ke/kuza.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/kuza.ke/kuza.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "lifeman",
+      "name": "LifeMan",
+      "description": "lifeman",
+      "image": "https://afrosoftware.com/logos/collection/lifeman/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/lifeman/current-horizontal.png"
+    },
+    {
+      "id": "lifeman-map",
+      "name": "Lifeman Map",
+      "description": "lifeman-map",
+      "image": "https://afrosoftware.com/logos/collection/lifeman-map/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/lifeman-map/current-horizontal.png"
+    },
+    {
+      "id": "lifeman-notes",
+      "name": "Lifeman Notes",
+      "description": "lifeman-notes",
+      "image": "https://afrosoftware.com/logos/collection/lifeman-notes/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/lifeman-notes/current-horizontal.png"
+    },
+    {
+      "id": "lifeman-sheet",
+      "name": "Lifeman Sheet",
+      "description": "lifeman-sheet",
+      "image": "https://afrosoftware.com/logos/collection/lifeman-sheet/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/lifeman-sheet/current-horizontal.png"
+    },
+    {
+      "id": "lifeman-wants",
+      "name": "Lifeman Wants",
+      "description": "lifeman-wants",
+      "image": "https://afrosoftware.com/logos/collection/lifeman-wants/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/lifeman-wants/current-horizontal.png"
+    },
+    {
+      "id": "liqwid",
+      "name": "Liqwid",
+      "description": "liqwid",
+      "image": "https://afrosoftware.com/logos/collection/liqwid/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/liqwid/current-horizontal.png"
+    },
+    {
+      "id": "living-desktop",
+      "name": "Living Desktop",
+      "description": "living-desktop",
+      "image": "https://afrosoftware.com/logos/collection/living-desktop/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/living-desktop/current-horizontal.png"
+    },
+    {
+      "id": "maildesk",
+      "name": "Mail Desk",
+      "description": "maildesk",
+      "image": "https://afrosoftware.com/logos/collection/maildesk/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/maildesk/current-horizontal.png"
+    },
+    {
+      "id": "matatu-inc",
+      "name": "Matatu Inc.",
+      "description": "matatu-inc",
+      "image": "https://afrosoftware.com/logos/collection/matatu-inc/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/matatu-inc/current-horizontal.png"
+    },
+    {
+      "id": "melrose-apartments",
+      "name": "Melrose Apartments",
+      "description": "melrose-apartments",
+      "image": "https://afrosoftware.com/logos/collection/melrose-apartments/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/melrose-apartments/current-horizontal.png"
+    },
+    {
+      "id": "mission.pete",
+      "name": "Mission",
+      "description": "mission.pete.ke",
+      "image": "https://afrosoftware.com/logos/assets/mission.pete.ke/mission.pete.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/mission.pete.ke/mission.pete.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "mylifeman",
+      "name": "MyLifeMan",
+      "description": "mylifeman",
+      "image": "https://afrosoftware.com/logos/collection/mylifeman/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/mylifeman/current-horizontal.png"
+    },
+    {
+      "id": "nehcs-people",
+      "name": "NEHCS People",
+      "description": "nehcs-people",
+      "image": "https://afrosoftware.com/logos/collection/nehcs-people/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/nehcs-people/current-horizontal.png"
+    },
+    {
+      "id": "nesta",
+      "name": "NESTA",
+      "description": "nesta.co.ke",
+      "image": "https://afrosoftware.com/logos/assets/nesta.co.ke/nesta.co.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/nesta.co.ke/nesta.co.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "nevernotes",
+      "name": "NeverNotes",
+      "description": "nevernotes",
+      "image": "https://afrosoftware.com/logos/collection/nevernotes/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/nevernotes/current-horizontal.png"
+    },
+    {
+      "id": "oaksmedia",
+      "name": "Oaks Media",
+      "description": "oaksmedia.co.ke",
+      "image": "https://afrosoftware.com/logos/assets/oaksmedia.co.ke/oaksmedia.co.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/oaksmedia.co.ke/oaksmedia.co.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "open.pete",
+      "name": "Open",
+      "description": "open.pete.ke",
+      "image": "https://afrosoftware.com/logos/assets/open.pete.ke/open.pete.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/open.pete.ke/open.pete.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "otunes",
+      "name": "oTunes",
+      "description": "otunes",
+      "image": "https://afrosoftware.com/logos/collection/otunes/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/otunes/current-horizontal.png"
+    },
+    {
+      "id": "otunes-library-transition",
+      "name": "Otunes Library Transition",
+      "description": "otunes-library-transition",
+      "image": "https://afrosoftware.com/logos/collection/otunes-library-transition/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/otunes-library-transition/current-horizontal.png"
+    },
+    {
+      "id": "paper.afrosoftware",
+      "name": "Paper",
+      "description": "paper.afrosoftware.com",
+      "image": "https://afrosoftware.com/logos/assets/paper.afrosoftware.com/paper.afrosoftware.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/paper.afrosoftware.com/paper.afrosoftware.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "personalos",
+      "name": "PersonalOS",
+      "description": "personaios.com",
+      "image": "https://afrosoftware.com/logos/assets/personaios.com/personaios.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/personaios.com/personaios.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "a.pete",
+      "name": "Pete Analytics",
+      "description": "a.pete",
+      "image": "https://afrosoftware.com/logos/collection/a.pete/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/a.pete/current-horizontal.png"
+    },
+    {
+      "id": "petedigital",
+      "name": "Pete Digital",
+      "description": "petedigital.com",
+      "image": "https://afrosoftware.com/logos/assets/petedigital.com/petedigital.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/petedigital.com/petedigital.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "pete",
+      "name": "Pete Njagi",
+      "description": "pete.ke",
+      "image": "https://afrosoftware.com/logos/assets/pete.ke/pete.ke-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/pete.ke/pete.ke-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "petenjagi",
+      "name": "Pete Njagi",
+      "description": "petenjagi.com",
+      "image": "https://afrosoftware.com/logos/assets/petenjagi.com/petenjagi.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/petenjagi.com/petenjagi.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "petezdj",
+      "name": "PETEZDJ",
+      "description": "petezdj.com",
+      "image": "https://afrosoftware.com/logos/assets/petezdj.com/petezdj.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/petezdj.com/petezdj.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "youtube-project",
+      "name": "Pete’s Creator Archive",
+      "description": "youtube-project",
+      "image": "https://afrosoftware.com/logos/collection/youtube-project/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/youtube-project/current-horizontal.png"
+    },
+    {
+      "id": "pinsend",
+      "name": "PinSend",
+      "description": "pinsend.com",
+      "image": "https://afrosoftware.com/logos/assets/pinsend.com/pinsend.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/pinsend.com/pinsend.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "planet",
+      "name": "Planet",
+      "description": "planet",
+      "image": "https://afrosoftware.com/logos/collection/planet/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/planet/current-horizontal.png"
+    },
+    {
+      "id": "reading-list-playlist",
+      "name": "Reading List Playlist",
+      "description": "reading-list-playlist",
+      "image": "https://afrosoftware.com/logos/collection/reading-list-playlist/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/reading-list-playlist/current-horizontal.png"
+    },
+    {
+      "id": "robonote",
+      "name": "Robonote",
+      "description": "robonote",
+      "image": "https://afrosoftware.com/logos/collection/robonote/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/robonote/current-horizontal.png"
+    },
+    {
+      "id": "robotrex",
+      "name": "Robotrex Canada",
+      "description": "robotrex.ca",
+      "image": "https://afrosoftware.com/logos/assets/robotrex.ca/robotrex.ca-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/robotrex.ca/robotrex.ca-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "work-robotrex",
+      "name": "RoboTrex Work",
+      "description": "work-robotrex",
+      "image": "https://afrosoftware.com/logos/collection/work-robotrex/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/work-robotrex/current-horizontal.png"
+    },
+    {
+      "id": "server.pete",
+      "name": "Server.Pete",
+      "description": "server.pete",
+      "image": "https://afrosoftware.com/logos/collection/server.pete/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/server.pete/current-horizontal.png"
+    },
+    {
+      "id": "single-page-pete",
+      "name": "Single Page Pete",
+      "description": "single-page-pete",
+      "image": "https://afrosoftware.com/logos/collection/single-page-pete/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/single-page-pete/current-horizontal.png"
+    },
+    {
+      "id": "social.afrosoftware",
+      "name": "Social.Afrosoftware",
+      "description": "social.afrosoftware",
+      "image": "https://afrosoftware.com/logos/collection/social.afrosoftware/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/social.afrosoftware/current-horizontal.png"
+    },
+    {
+      "id": "social.pete",
+      "name": "Social.Pete",
+      "description": "social.pete",
+      "image": "https://afrosoftware.com/logos/collection/social.pete/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/social.pete/current-horizontal.png"
+    },
+    {
+      "id": "soundpull",
+      "name": "SoundPull",
+      "description": "soundpull.xyz",
+      "image": "https://afrosoftware.com/logos/assets/soundpull.xyz/soundpull.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/soundpull.xyz/soundpull.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "steamlit",
+      "name": "Steamlit",
+      "description": "steamlit",
+      "image": "https://afrosoftware.com/logos/collection/steamlit/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/steamlit/current-horizontal.png"
+    },
+    {
+      "id": "streeme",
+      "name": "Streeme",
+      "description": "streeme",
+      "image": "https://afrosoftware.com/logos/collection/streeme/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/streeme/current-horizontal.png"
+    },
+    {
+      "id": "pete2pete",
+      "name": "The Krew",
+      "description": "pete2pete",
+      "image": "https://afrosoftware.com/logos/collection/pete2pete/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/pete2pete/current-horizontal.png"
+    },
+    {
+      "id": "todo-lifeman",
+      "name": "Todo LifeMan",
+      "description": "todo-lifeman",
+      "image": "https://afrosoftware.com/logos/collection/todo-lifeman/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/todo-lifeman/current-horizontal.png"
+    },
+    {
+      "id": "todo.personaios",
+      "name": "Todo.Personaios",
+      "description": "todo.personaios",
+      "image": "https://afrosoftware.com/logos/collection/todo.personaios/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/todo.personaios/current-horizontal.png"
+    },
+    {
+      "id": "trading",
+      "name": "Trading.co.ke",
+      "description": "trading",
+      "image": "https://afrosoftware.com/logos/collection/trading/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/trading/current-horizontal.png"
+    },
+    {
+      "id": "tunedeck",
+      "name": "TuneDeck",
+      "description": "tunedeck",
+      "image": "https://afrosoftware.com/logos/collection/tunedeck/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/tunedeck/current-horizontal.png"
+    },
+    {
+      "id": "voicepage",
+      "name": "VoicePage",
+      "description": "voicepage",
+      "image": "https://afrosoftware.com/logos/collection/voicepage/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/voicepage/current-horizontal.png"
+    },
+    {
+      "id": "work-platform",
+      "name": "Work Platform",
+      "description": "work-platform",
+      "image": "https://afrosoftware.com/logos/collection/work-platform/current-horizontal.png",
+      "url": "https://afrosoftware.com/logos/collection/work-platform/current-horizontal.png"
+    },
+    {
+      "id": "workgrids",
+      "name": "WorkGrids",
+      "description": "workgrids.xyz",
+      "image": "https://afrosoftware.com/logos/assets/workgrids.xyz/workgrids.xyz-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/workgrids.xyz/workgrids.xyz-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "yorkxpress",
+      "name": "YorkXpress",
+      "description": "yorkxpress.com",
+      "image": "https://afrosoftware.com/logos/assets/yorkxpress.com/yorkxpress.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/yorkxpress.com/yorkxpress.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "yyxo",
+      "name": "YYXO",
+      "description": "yyxo.com",
+      "image": "https://afrosoftware.com/logos/assets/yyxo.com/yyxo.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/yyxo.com/yyxo.com-logo-colour.png?v=1787924141"
+    },
+    {
+      "id": "zawadihub",
+      "name": "ZawadiHub",
+      "description": "zawadihub.com",
+      "image": "https://afrosoftware.com/logos/assets/zawadihub.com/zawadihub.com-logo-colour.png?v=1787924141",
+      "url": "https://afrosoftware.com/logos/assets/zawadihub.com/zawadihub.com-logo-colour.png?v=1787924141"
+    }
+  ],
+  "websites": [
+    {
+      "id": "a3-ke",
+      "name": "A3 Studios",
+      "description": "A Nairobi production studio for film, commercial video and live sport.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/a3/logo.png",
+      "url": "https://a3.ke/",
+      "details": "https://afrosoftware.com/websites/a3-ke/",
+      "category": "creative"
+    },
+    {
+      "id": "afrosports-xyz",
+      "name": "AfroSports",
+      "description": "Record school sport and turn each match into highlights, coaching material and athlete profiles.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/afrosports/logo.png",
+      "url": "https://afrosports.xyz/",
+      "details": "https://afrosoftware.com/websites/afrosports-xyz/",
+      "category": "creative"
+    },
+    {
+      "id": "animationdictionary-xyz",
+      "name": "Animation Dictionary",
+      "description": "A marketplace where a verb is enough to find the 3D motion you need.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/animation-dictionary/logo.png",
+      "url": "https://animationdictionary.xyz/",
+      "details": "https://afrosoftware.com/websites/animationdictionary-xyz/",
+      "category": "creative"
+    },
+    {
+      "id": "brandu-co-ke",
+      "name": "BrandU (Mwito)",
+      "description": "One order for Kenyan campaign jingles, graphics, video and radio airtime.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/brandu/logo.png",
+      "url": "https://brandu.co.ke/",
+      "details": "https://afrosoftware.com/websites/brandu-co-ke/",
+      "category": "work"
+    },
+    {
+      "id": "dj24-com",
+      "name": "DJ24",
+      "description": "A booking marketplace for DJs, venues and event organizers.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/dj24/logo.png",
+      "url": "https://dj24.com/",
+      "details": "https://afrosoftware.com/websites/dj24-com/",
+      "category": "creative"
+    },
+    {
+      "id": "dj24-net",
+      "name": "DJ24: War of Sound",
+      "description": "An original DJ-led story universe told through comics, characters and games.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/war-of-sound/logo.png",
+      "url": "https://dj24.net/",
+      "details": "https://afrosoftware.com/websites/dj24-net/",
+      "category": "creative"
+    },
+    {
+      "id": "docall-app",
+      "name": "DoCall",
+      "description": "A browser call link businesses can put wherever customers need to reach them.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/docall/logo.png",
+      "url": "https://docall.app/",
+      "details": "https://afrosoftware.com/websites/docall-app/",
+      "category": "work"
+    },
+    {
+      "id": "foodlog-xyz",
+      "name": "FoodLog",
+      "description": "A nutrition tracker built around African dishes, with photo and manual logging.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/foodlog/logo.png",
+      "url": "https://foodlog.xyz/",
+      "details": "https://afrosoftware.com/websites/foodlog-xyz/",
+      "category": "learn"
+    },
+    {
+      "id": "godriving-xyz",
+      "name": "GoDriving & GoFlying",
+      "description": "Game-based preparation for learning to drive or fly, connected to local schools.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/godriving/logo.png",
+      "url": "https://godriving.xyz/",
+      "details": "https://afrosoftware.com/websites/godriving-xyz/",
+      "category": "learn"
+    },
+    {
+      "id": "itunda-org",
+      "name": "iTunda",
+      "description": "A marketplace for buying crops and feed directly from the people who grow them.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/itunda/logo.png",
+      "url": "https://itunda.org/",
+      "details": "https://afrosoftware.com/websites/itunda-org/",
+      "category": "market"
+    },
+    {
+      "id": "kuza-ke",
+      "name": "Kuza",
+      "description": "A home for filmmaker submissions, crew splits and film-school showcases.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/kuza/logo.png",
+      "url": "https://kuza.ke/",
+      "details": "https://afrosoftware.com/websites/kuza-ke/",
+      "category": "creative"
+    },
+    {
+      "id": "lifeman-xyz",
+      "name": "LifeMan & Todo LifeMan",
+      "description": "A personal planner with a focused task companion connected to the same account.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/lifeman/logo.png",
+      "url": "https://lifeman.xyz/",
+      "details": "https://afrosoftware.com/websites/lifeman-xyz/",
+      "category": "work"
+    },
+    {
+      "id": "nesta-co-ke",
+      "name": "NESTA",
+      "description": "Affordable Nairobi-made flat-pack furniture built from interchangeable components.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/nesta/logo.png",
+      "url": "https://nesta.co.ke/",
+      "details": "https://afrosoftware.com/websites/nesta-co-ke/",
+      "category": "market"
+    },
+    {
+      "id": "petezdj-com",
+      "name": "PeteZDJ",
+      "description": "An artist brand for DJ bookings, mixes, beat licensing and original creative projects.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/petezdj/logo.png",
+      "url": "https://petezdj.com/",
+      "details": "https://afrosoftware.com/websites/petezdj-com/",
+      "category": "creative"
+    },
+    {
+      "id": "pinsend-com",
+      "name": "PinSend",
+      "description": "Pin-based delivery with a verifiable record of who handled the parcel and when.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/pinsend/logo.png",
+      "url": "https://pinsend.com/",
+      "details": "https://afrosoftware.com/websites/pinsend-com/",
+      "category": "market"
+    },
+    {
+      "id": "robotrex-ca",
+      "name": "Robotrex",
+      "description": "A marketplace for 3D talent, production and cloud rendering.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/robotrex/logo.png",
+      "url": "https://robotrex.ca/",
+      "details": "https://afrosoftware.com/websites/robotrex-ca/",
+      "category": "creative"
+    },
+    {
+      "id": "workgrids-xyz",
+      "name": "WorkGrids",
+      "description": "Transparent time and activity tracking for distributed teams that bill for work.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/workgrids/logo.png",
+      "url": "https://workgrids.xyz/",
+      "details": "https://afrosoftware.com/websites/workgrids-xyz/",
+      "category": "work"
+    },
+    {
+      "id": "zawadihub-com",
+      "name": "ZawadiHub",
+      "description": "Kenyan gift registries people can share for weddings, birthdays and group giving.",
+      "image": "https://afrosoftware.com/portfolio-media/v2/zawadihub/logo.png",
+      "url": "https://zawadihub.com/",
+      "details": "https://afrosoftware.com/websites/zawadihub-com/",
+      "category": "market"
+    }
+  ]
+}

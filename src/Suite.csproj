@@ -1,2 +1,19 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>
-<OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>AfroSoftware-Suite</AssemblyName><Version>1.0.1</Version><Company>AfroSoftware</Company><Product>AfroSoftware Suite</Product><RuntimeIdentifier>win-x64</RuntimeIdentifier><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained><EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><ApplicationIcon>suite.ico</ApplicationIcon></PropertyGroup><ItemGroup><EmbeddedResource Include="release-public.pem" LogicalName="release-public.pem"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <AssemblyName>AfroSoftware-Suite</AssemblyName><Version>1.1.1</Version>
+    <Company>AfroSoftware</Company><Product>AfroSoftware Suite</Product>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><ApplicationIcon>suite.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="release-public.pem" LogicalName="release-public.pem"/>
+    <EmbeddedResource Include="portfolio.json" LogicalName="portfolio.json"/>
+    <EmbeddedResource Include="Brand/*.png" LogicalName="brands.%(Filename)%(Extension)"/>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35"/>
+  </ItemGroup>
+  <Target Name="UseOnlyWinFormsWebView" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.FileName)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
+  </Target>
+</Project>

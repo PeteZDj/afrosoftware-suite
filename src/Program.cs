@@ -6,7 +6,7 @@ internal static class Program
 {
     [STAThread] static void Main(){ApplicationConfiguration.Initialize();Application.Run(new SuiteWindow());}
 }
-internal sealed class SuiteWindow:Form
+internal sealed partial class SuiteWindow:Form
 {
     readonly FlowLayoutPanel cards=new(){Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new(20,2,20,20)};
     readonly Label status=new(){Dock=DockStyle.Bottom,Height=38,Padding=new(24,8,0,0),Text="Loading software…"};
@@ -19,27 +19,36 @@ internal sealed class SuiteWindow:Form
     Product[] products=[];
     bool busy,exit;
     public SuiteWindow(){
-        Text="AfroSoftware Suite";ClientSize=new(820,700);MinimumSize=new(650,470);StartPosition=FormStartPosition.CenterScreen;
+        Text="AfroSoftware Suite";ClientSize=new(1030,748);MinimumSize=new(700,530);StartPosition=FormStartPosition.CenterScreen;
         Font=new Font("Segoe UI",10); BackColor=Color.FromArgb(245,248,248); Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        var top=new Panel{Dock=DockStyle.Top,Height=139,Padding=new(24,18,24,12)};
-        var title=new Label{Text="AfroSoftware Suite",AutoSize=true,Location=new(24,15),Font=new Font("Segoe UI Semibold",23),ForeColor=Color.FromArgb(20,61,54)};
-        var desc=new Label{Text="Your Windows applications",AutoSize=true,Location=new(27,62)};
-        var refresh=new Button{Text="Check for updates",Size=new(158,36),Anchor=AnchorStyles.Top|AnchorStyles.Right};
-        updatesOnly.Location=new(27,99);updatesOnly.CheckedChanged+=(_,_)=>RenderApps();
-        sync.Location=new(165,93);
+        var top=new Panel{Dock=DockStyle.Top,Height=164,BackColor=Color.FromArgb(16,49,47)};
+        var brand=new PictureBox{Image=Portfolio.AppLogo("suite"),Location=new(23,18),Size=new(42,42),BackColor=Color.White,SizeMode=PictureBoxSizeMode.Zoom};
+        brand.Disposed+=(_,_)=>brand.Image?.Dispose();
+        var title=new Label{Text="AfroSoftware Suite",AutoSize=true,Location=new(75,16),Font=new Font("Segoe UI Semibold",22),ForeColor=Color.White};
+        var desc=new Label{Text="Apps, websites and brand assets",AutoSize=true,Location=new(79,55),ForeColor=Color.FromArgb(177,219,207)};
+        var refresh=new Button{Text="Check for updates",Size=new(148,34),Anchor=AnchorStyles.Top|AnchorStyles.Right};
+        StyleButton(refresh);
+        updatesOnly.ForeColor=Color.White;
+        updatesOnly.Location=new(26,127);updatesOnly.CheckedChanged+=(_,_)=>RenderApps();
+        sync.Location=new(154,121);
+        StyleButton(sync);
         sync.Click+=(_,_)=>{
             var app=products.FirstOrDefault(p=>p.Id=="desksync");
             if(app!=null && Installations.Find(app)?.Executable is string exe)
                 Process.Start(new ProcessStartInfo(exe){UseShellExecute=true});
         };
         locations.SetToolTip(sync,"Open DeskSync to see folder sync and deployment receipts.");
-        top.Controls.AddRange([title,desc,refresh,updatesOnly,sync]);top.Resize+=(_,_)=>refresh.Location=new(top.Width-182,30);
-        Controls.Add(cards);Controls.Add(status);Controls.Add(top);refresh.Click+=async(_,_)=>await RefreshApps(true);
+        top.Controls.AddRange([brand,title,desc,refresh,updatesOnly,sync]);
+        AddDirectoryControls(top);
+        void PositionRefresh(){refresh.Location=new(top.Width-226,23);}
+        top.Resize+=(_,_)=>PositionRefresh();
+        PositionRefresh();
+        Controls.Add(cards);Controls.Add(status);Controls.Add(top);Controls.SetChildIndex(directoryBar,1);refresh.Click+=async(_,_)=>await RefreshApps(true);
         var menu=new ContextMenuStrip(); menu.Items.Add("Open Suite",null,(_,_)=>Reveal());menu.Items.Add("Check for updates",null,async(_,_)=>{Reveal();await RefreshApps(true);});
         menu.Items.Add("Quit",null,(_,_)=>{exit=true;Close();});tray.Icon=Icon;tray.Text=Text;tray.ContextMenuStrip=menu;tray.Visible=true;tray.DoubleClick+=(_,_)=>Reveal();
-        Shown+=async(_,_)=>{await RefreshApps(false);timer.Start();};timer.Tick+=async(_,_)=>await RefreshApps(false);
+        Shown+=async(_,_)=>{RenderApps();await RefreshApps(false);timer.Start();};timer.Tick+=async(_,_)=>await RefreshApps(false);
         FormClosing+=(_,e)=>{if(!exit && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}else{life.Cancel();timer.Stop();tray.Dispose();}};
-        cards.Resize+=(_,_)=>{foreach(Control c in cards.Controls)c.Width=Math.Max(490,cards.ClientSize.Width-65);};
+        cards.Resize+=(_,_)=>{if(section!=SuiteSection.Logos)foreach(Control c in cards.Controls)c.Width=RowWidth;};
     }
     void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();}
     static void ConfigureVoicePageUpdates() {
@@ -53,7 +62,7 @@ internal sealed class SuiteWindow:Form
         if(busy)return;busy=true;updatesOnly.Enabled=false;
         try{
             products=await ReleaseChannel.Read(life.Token);
-            RenderApps();
+            RenderDirectory();
             var deskSync=products.FirstOrDefault(p=>p.Id=="desksync");
             sync.Enabled=deskSync!=null && Installations.Find(deskSync)?.Executable!=null;
             status.Text="Signed catalog checked "+DateTime.Now.ToShortTimeString();
@@ -62,39 +71,35 @@ internal sealed class SuiteWindow:Form
         finally{busy=false;if(!IsDisposed)updatesOnly.Enabled=true;}
     }
     void RenderApps(){
+        if(section!=SuiteSection.Apps)return;
         cards.SuspendLayout();
         try{
-            while(cards.Controls.Count>0)cards.Controls[0].Dispose();
-            var visible=products.Where(p=>p.Id!="suite").Where(p=>!updatesOnly.Checked ||
-                (Installations.Find(p) is Installation found && Version.TryParse(found.Version,out var installed) &&
+            ResetShelf(false);
+            var visible=products.Where(p=>p.Id!="suite" && Matches(p.Name,p.Description)).Where(p=>!updatesOnly.Checked ||
+                (Installations.Find(p) is Installation { IsWorkspace:false } found && Version.TryParse(found.Version,out var installed) &&
                     Version.TryParse(p.Version,out var available) && installed<available && p.Url.Length>0)).ToArray();
             foreach(var p in visible)AddCard(p);
-            if(updatesOnly.Checked && visible.Length==0)
-                cards.Controls.Add(new Label{Text="No installed apps have an update in the current catalog.",AutoSize=true,Margin=new(6,12,0,0)});
-            if(!updatesOnly.Checked){
-                cards.Controls.Add(new Label{Text="Web apps",AutoSize=true,Margin=new(6,16,0,4),Font=new Font(Font,FontStyle.Bold)});
-                AddWebCard("Foodlog","Food diary, nutrition and Foody check-ins.","https://foodlog.xyz/app");
-                AddWebCard("Todo LifeMan","Open tasks, smart lists and your daily plan.","https://todo.lifeman.xyz/everything");
-            }
+            footer.Text=products.Length==0?"Fetching the signed Windows catalog…":$"{visible.Length} Windows apps";
         }finally{cards.ResumeLayout();}
     }
-    void AddWebCard(string title,string description,string url){
-        var panel=new Panel{Width=Math.Max(490,cards.ClientSize.Width-65),Height=68,BackColor=Color.White,Margin=new(3,4,3,4)};
-        panel.Controls.Add(new Label{AutoSize=true,Text=title,Location=new(15,10),Font=new Font(Font,FontStyle.Bold)});
-        panel.Controls.Add(new Label{Text=description,Height=20,Width=330,AutoEllipsis=true,Location=new(15,35)});
-        var open=new Button{Text="Open website",Size=new(112,34),Location=new(panel.Width-127,17),Anchor=AnchorStyles.Top|AnchorStyles.Right};
-        open.Click+=(_,_)=>Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
-        panel.Controls.Add(open);cards.Controls.Add(panel);
-    }
     void AddCard(Product p){
-        var found=Installations.Find(p);var panel=new Panel{Width=Math.Max(490,cards.ClientSize.Width-65),Height=82,BackColor=Color.White,Margin=new(3,4,3,4)};
-        panel.Controls.Add(new Label{AutoSize=true,Text=p.Name,Location=new(15,10),Font=new Font(Font,FontStyle.Bold)});
-        panel.Controls.Add(new Label{Text=p.Description,Height=20,Width=360,AutoEllipsis=true,Location=new(15,34)});
-        panel.Controls.Add(new Label{Text=found==null?(string.IsNullOrEmpty(p.Url)?"Awaiting Windows installer":"Available "+p.Version):"Installed "+found.Version,AutoSize=true,Location=new(15,55),ForeColor=Color.Teal});
+        var found=Installations.Find(p);var panel=Card(RowWidth,92);
+        var logo=AddBrand(panel,Portfolio.AppLogo(p.Id),p.Name,12,17,53,53);
+        var title=new LinkLabel{Text=p.Name,Location=new(79,10),AutoSize=true,Font=new Font(Font,FontStyle.Bold),
+            LinkColor=Color.FromArgb(17,101,80),ActiveLinkColor=Color.FromArgb(20,70,58),LinkBehavior=LinkBehavior.HoverUnderline,
+            AccessibleName=p.Name+" details"};
+        title.LinkClicked+=(_,_)=>ShowAppDetails(p);
+        panel.Controls.Add(title);
+        var description=new Label{Text=p.Description,Height=21,AutoEllipsis=true,Location=new(80,37),ForeColor=Color.FromArgb(64,87,82)};
+        panel.Controls.Add(description); panel.Resize+=(_,_)=>description.Width=Math.Max(180,panel.Width-310); description.Width=Math.Max(180,panel.Width-310);
+        foreach (var target in new Control[]{panel,logo,description}) { target.Cursor=Cursors.Hand; target.Click+=(_,_)=>ShowAppDetails(p); }
+        panel.Controls.Add(new Label{Text=found?.IsWorkspace==true?"Local LifeMan workspace":found==null?(string.IsNullOrEmpty(p.Url)?"Awaiting Windows installer":"Available "+p.Version):"Installed "+found.Version,AutoSize=true,Location=new(80,62),ForeColor=Color.Teal});
         var button=new Button{Anchor=AnchorStyles.Top|AnchorStyles.Right,Size=new(112,34),Location=new(panel.Width-127,23)};
-        bool current=found!=null && Version.TryParse(found.Version,out var v) && Version.TryParse(p.Version,out var latest)&&v>=latest;
+        bool current=found?.IsWorkspace==true || (found!=null && Version.TryParse(found.Version,out var v) && Version.TryParse(p.Version,out var latest)&&v>=latest);
         button.Text=current && found?.Executable!=null?"Open":found==null?"Install":current?"Reinstall":"Update";button.Enabled=!string.IsNullOrEmpty(p.Url)||found?.Executable!=null;
         var locate=new Button{Text="Locate…",Anchor=AnchorStyles.Top|AnchorStyles.Right,Size=new(78,30),Location=new(panel.Width-214,25)};
+        StyleButton(button,true); StyleButton(locate);
+        locate.Visible=found?.IsWorkspace!=true;
         locations.SetToolTip(locate,found?.Executable??"Find an existing installation");
         locate.Click+=async(_,_)=>{
             if(busy)return;
@@ -105,7 +110,7 @@ internal sealed class SuiteWindow:Form
         panel.Controls.Add(locate);
         button.Click+=async(_,_)=>{
             if(busy)return;
-            if((current || p.Url=="")&&found?.Executable!=null){Process.Start(new ProcessStartInfo(found.Executable){UseShellExecute=true});return;}
+            if((current || p.Url=="")&&found?.Executable!=null){try{found.Open();}catch(Exception e){MessageBox.Show(this,e.Message,p.Name);}return;}
             busy=true;button.Enabled=false;updatesOnly.Enabled=false;
             try{
                 var file=await ReleaseChannel.Download(p,new Progress<int>(pc=>status.Text=$"Downloading {p.Name} · {pc}%"),life.Token);
@@ -116,7 +121,7 @@ internal sealed class SuiteWindow:Form
                     if(proc.ExitCode==0 && p.Id=="voicepage" && Installations.Find(p)!=null)ConfigureVoicePageUpdates();
                 }
             }catch(Exception e){if(!IsDisposed)MessageBox.Show(this,e.Message,p.Name);}
-            finally{busy=false;if(!IsDisposed){button.Enabled=true;await RefreshApps(false);}}
+            finally{busy=false;if(!IsDisposed){if(!button.IsDisposed)button.Enabled=true;await RefreshApps(false);}}
         };panel.Controls.Add(button);cards.Controls.Add(panel);
     }
 }

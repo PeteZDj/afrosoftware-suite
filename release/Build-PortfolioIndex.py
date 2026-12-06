@@ -1,0 +1,83 @@
+"""Refresh the Suite's offline directory from the public AfroSoftware pages."""
+
+from html import unescape
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+from urllib.request import urlopen
+import argparse
+import json
+import re
+
+
+ORIGIN = "https://afrosoftware.com"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Attributes(HTMLParser):
+    def __init__(self, markup):
+        super().__init__()
+        self.tags = []
+        self.feed(markup)
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+
+def page(path):
+    with urlopen(ORIGIN + path, timeout=20) as response:
+        return response.read().decode("utf-8")
+
+
+def title(fragment, tag):
+    match = re.search(fr"<{tag}\b[^>]*>(.*?)</{tag}>", fragment, re.S)
+    return unescape(re.sub(r"<[^>]+>", "", match[1])).strip() if match else ""
+
+
+def asset(base, path):
+    url = urljoin(ORIGIN + base, path)
+    return url if urlsplit(url).netloc == "afrosoftware.com" else ""
+
+
+def read_directory(gallery, website_index):
+    logos = {}
+    for card in re.findall(r"<article\b[^>]*\bdata-key=.*?</article>", gallery, re.S):
+        tags = Attributes(card).tags
+        attrs = tags[0][1]
+        image = next((a.get("src", "") for t, a in tags if t == "img"), "")
+        name = title(card, "h3")
+        if name and image and attrs.get("data-key"):
+            key = attrs["data-key"]
+            logos[key] = {"id": key, "name": name, "description": attrs.get("data-domain", ""),
+                          "image": asset("/logos/", image), "url": asset("/logos/", image)}
+
+    sites = {}
+    for card in re.findall(r'<article\s+class="project-card"[^>]*>.*?</article>', website_index, re.S):
+        tags = Attributes(card).tags
+        cover = next((a.get("href", "") for t, a in tags if t == "a" and a.get("class") == "card-cover"), "")
+        icon = next((a.get("src", "") for t, a in tags if t == "img" and a.get("class") == "project-logo"), "")
+        external = next((a["href"] for t, a in tags if t == "a" and a.get("href", "").startswith("https://")), "")
+        desc = re.search(r'<p class="card-idea">(.*?)</p>', card, re.S)
+        if not cover or not title(card, "h3"):
+            continue
+        key = cover.strip("/").split("/")[-1]
+        sites[key] = {"id": key, "name": title(card, "h3"), "description": unescape(desc[1]).strip() if desc else "",
+                      "image": asset("/", icon) if icon else "", "url": external or asset("/", cover),
+                      "details": asset("/", cover), "category": tags[0][1].get("data-group", "")}
+    return {"logos": list(logos.values()), "websites": sorted(sites.values(), key=lambda entry: entry["name"].casefold())}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--logo-page", type=Path)
+    parser.add_argument("--website-page", type=Path)
+    args = parser.parse_args()
+    gallery = args.logo_page.read_text(encoding="utf-8") if args.logo_page else page("/logos/")
+    sites = args.website_page.read_text(encoding="utf-8") if args.website_page else page("/websites/")
+    directory = read_directory(gallery, sites)
+    if not directory["logos"] or not directory["websites"]:
+        raise SystemExit("Published directory markup changed. Keep the existing Suite directory.")
+    with (ROOT / "src" / "portfolio.json").open("w", encoding="utf-8") as output:
+        json.dump(directory, output, indent=2, ensure_ascii=False)
+        output.write("\n")
+    print(f"{len(directory['logos'])} logos and {len(directory['websites'])} website cards")
