@@ -302,13 +302,13 @@
   {
     "name": "BeatMemo Sync",
     "package": "com.afrosoftware.beatmemo.sync",
-    "version": "1.5.2",
-    "code": 14,
+    "version": "1.5.3",
+    "code": 15,
     "description": "Record and arrange project takes with waveforms, transport and a metronome.",
     "bytes": 85630964,
-    "sha256": "32c9e24940a7cd967b7469a28b242b9734e78393e30f32e15502b6623790c04e",
+    "sha256": "2bf3dab950d68acc938e1029263554f5ffc83565fd949a4e6e57205e4aa30871",
     "certificate": "8742888ca75172e0633f655700156bb2853b478e9ac08881b4deac7e115a45ab",
-    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo.sync/14/BeatMemo-1.5.2.apk"
+    "url": "https://afrosoftware.com/downloads/android/com.afrosoftware.beatmemo.sync/15/BeatMemo-1.5.3.apk"
   },
   {
     "package": "com.afrosoftware.beatmemo",
