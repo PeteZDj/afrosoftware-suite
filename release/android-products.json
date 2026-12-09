@@ -49,13 +49,13 @@
   {
     "name": "Todo LifeMan",
     "package": "xyz.lifeman.todo",
-    "version": "1.2.1",
-    "code": 4,
+    "version": "1.2.2",
+    "code": 5,
     "description": "Manage tasks, lists and moves in Todo LifeMan.",
     "bytes": 132192810,
-    "sha256": "eb86744b7775af585c577c4319761c65aff932385a4de22f13402b575551b20c",
+    "sha256": "f75c7112fc1a6359f7bb2df5f76c970900457937d09e4eaaab0fc76fb0ab8729",
     "certificate": "ba4417b1b1933c2cfe2e1f91f5c0ebc97ad2e3b97152947f1fb2f923cdbd23f6",
-    "url": "https://afrosoftware.com/downloads/android/xyz.lifeman.todo/4/todo-lifeman-1.2.1.apk",
+    "url": "https://afrosoftware.com/downloads/android/xyz.lifeman.todo/5/todo-lifeman-1.2.2.apk",
     "minSdk": 24,
     "site": "https://todo.lifeman.xyz/",
     "abis": [
