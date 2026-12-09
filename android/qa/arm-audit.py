@@ -21,7 +21,8 @@ subprocess.run(["openssl", "dgst", "-sha256", "-verify", key, "-signature",
                 folder / "catalog.signature", folder / "catalog.payload"], check=True)
 catalog = json.loads(payload)
 assert catalog["channel"] == "afrosoftware-android-v1"
-apps = catalog["apps"]
+apps = [app for app in catalog["apps"] if app["package"] == "com.dj24.app"]
+assert len(apps) == 1 and apps[0]["code"] == 3
 
 
 def fetch(release, path):

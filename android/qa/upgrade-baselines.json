@@ -48,5 +48,22 @@
     "url": "https://afrosoftware.com/downloads/android/com.soundpull.app/1/soundpull-1.0.0.apk",
     "sha256": "fba50b7554e937228aa16782b1b712197c00df214db24c04da91b38d791a46a2",
     "code": 1
+  },
+  "com.dj24.app": {
+    "package": "com.dj24.app",
+    "version": "1.1.0",
+    "code": 2,
+    "minSdk": 24,
+    "bytes": 66761946,
+    "sha256": "cd87fae75b714e27cf9aa17f20d22b2540976fd1cfaa69d4e81e279e40e146f1",
+    "certificate": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+    "name": "DJ24",
+    "description": "The DJ booking marketplace — hire DJs, plan events, and book sound, lighting & MC services across Africa.",
+    "site": "https://dj24.com",
+    "url": "https://afrosoftware.com/downloads/android/com.dj24.app/2/dj24-1.1.0.apk",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+    ]
   }
 }
