@@ -20,6 +20,7 @@ The Suite checks for updates and downloads them for installed apps on unmetered 
 | --- | --- |
 | LifeMan | Open your full LifeMan workspace. |
 | Todo LifeMan | Work from the dedicated task view. |
+| LifeMan Notes | Write and search notes, record voice memos, and attach files on Android 10 and newer. |
 | MailDesk | Read IMAP mail, compose a message, and reply through SMTP. |
 | ISPvu | Measure download, upload, latency and jitter, then share a result. |
 | WorkGrids | Access your WorkGrids workspace from your phone. |
@@ -27,6 +28,8 @@ The Suite checks for updates and downloads them for installed apps on unmetered 
 | VoicePage | Import books, listen to EPUB or text, and turn PDF pages. |
 
 The [Android project](android) builds with JDK 17 and Android SDK 36. Run `gradlew assembleRelease` inside that directory. The [release tools](release) sign new builds, stage versioned APKs, and publish the catalog. Installed apps keep their original Android signing identities. After staging a new AfroSoftware release, refresh the public `downloads/android/AfroSoftware.apk` link to the same signed bytes. Run the [device checks](.github/workflows/android-store.yml) against the published catalog.
+
+For LifeMan Notes updates, keep the package ID `xyz.lifeman.notes` and increase its Android version code. Sign with `Sign-AndroidApk.ps1 -App lifeman-notes`, stage the APK with the certificate from the current catalog entry, and publish the signed catalog after the APK is reachable.
 
 ## Windows
 

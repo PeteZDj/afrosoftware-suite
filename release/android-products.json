@@ -66,6 +66,20 @@
     ]
   },
   {
+    "name": "LifeMan Notes",
+    "package": "xyz.lifeman.notes",
+    "version": "1.0.0",
+    "code": 1,
+    "description": "Write and search your notes, record voice memos, and attach files in your synced LifeMan library.",
+    "bytes": 33413,
+    "sha256": "6d7aae324db740d89305040649564537b3da8f1d6c1762ecb7474fe27b9726f1",
+    "certificate": "e9f34c8b2292e72c6eb877dd258a7e6b04a8e88ececec613771cf71fd1134891",
+    "url": "https://afrosoftware.com/downloads/android/xyz.lifeman.notes/1/LifeMan-Notes-1.0.0.apk",
+    "minSdk": 29,
+    "site": "https://lifeman.xyz/notes-mobile/index.html",
+    "abis": []
+  },
+  {
     "name": "VoicePage",
     "package": "com.afrosoftware.voicepage",
     "version": "1.0.0",
@@ -216,16 +230,16 @@
   },
   {
     "package": "com.dj24.app",
-    "version": "1.1.0",
-    "code": 2,
+    "version": "1.2.0",
+    "code": 3,
     "minSdk": 24,
-    "bytes": 66761946,
-    "sha256": "cd87fae75b714e27cf9aa17f20d22b2540976fd1cfaa69d4e81e279e40e146f1",
+    "bytes": 67070454,
+    "sha256": "4ed8a96c91b2b274b6eaf5b15d2019e77d014b0c6ca0ad9432906f6cb9d3d646",
     "certificate": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
     "name": "DJ24",
     "description": "The DJ booking marketplace — hire DJs, plan events, and book sound, lighting & MC services across Africa.",
     "site": "https://dj24.com",
-    "url": "https://afrosoftware.com/downloads/android/com.dj24.app/2/dj24-1.1.0.apk",
+    "url": "https://afrosoftware.com/downloads/android/com.dj24.app/3/dj24-1.2.0.apk",
     "abis": [
       "arm64-v8a",
       "armeabi-v7a"

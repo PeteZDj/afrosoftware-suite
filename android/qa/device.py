@@ -251,6 +251,41 @@ def device():
     print(f"Background download, notification and confirmed DeskSync upgrade to versionCode {latest} passed", flush=True)
     assert_no_crashes()
 
+def notes():
+    package = "xyz.lifeman.notes"
+    release = next(app for app in apps if app["package"] == package)
+    adb("shell", "wm", "size", "1080x2200")
+    adb("shell", "wm", "density", "300")
+    assert not adb("shell", "pm", "list", "packages", package)
+    install(store)
+    launch(store)
+    wait_for_catalog()
+    tap(store_button("Install LifeMan Notes"))
+    click_text("Open settings")
+    toggle = wait_for(lambda n: n.get("checkable") == "true" and n.get("package") == "com.android.settings")
+    if toggle.get("checked") != "true":
+        tap(toggle)
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    confirm = wait_for(lambda n: n.get("text", "").lower() == "install" and
+                       "packageinstaller" in n.get("package", ""), 90)
+    tap(confirm)
+    end = time.monotonic() + 60
+    while time.monotonic() < end and not has_version(package, release["code"]):
+        time.sleep(1)
+    check_version(package, release["code"])
+    next_action = wait_for(lambda n: n.get("content-desc") == "Open LifeMan Notes" or
+                           (n.get("text", "").lower() == "done" and "packageinstaller" in n.get("package", "")))
+    if next_action.get("content-desc") != "Open LifeMan Notes":
+        tap(next_action)
+    open_app = store_button("Open LifeMan Notes")
+    screenshot("lifeman-notes-detected")
+    tap(open_app)
+    wait_for(lambda n: n.get("package") == package and has(n, "Sign in to LifeMan"), 75)
+    screenshot("lifeman-notes-launched")
+    assert_no_crashes()
+    print("Installed, detected and opened LifeMan Notes from the Suite.", flush=True)
+
+
 def applications():
     adb("shell","wm","size","1080x2200")
     adb("shell","wm","density","300")
@@ -307,4 +342,4 @@ def assert_no_crashes():
         assert "Process: "+app["package"]+"," not in crash,app["name"]+" crashed"
 
 if __name__=="__main__":
-    {"fetch":fetch,"device":device,"applications":applications}[sys.argv[1]]()
+    {"fetch":fetch,"device":device,"notes":notes,"applications":applications}[sys.argv[1]]()

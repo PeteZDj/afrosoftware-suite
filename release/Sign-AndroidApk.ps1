@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('afrosoftware','maildesk','ispvu','voicepage')][string]$App,
+    [Parameter(Mandatory)][ValidateSet('afrosoftware','lifeman-notes','maildesk','ispvu','voicepage')][string]$App,
     [Parameter(Mandatory)][string]$UnsignedApk,
     [Parameter(Mandatory)][string]$Output,
     [string]$KeyDirectory='C:\ProgramData\AfrosoftwareAppSigning',

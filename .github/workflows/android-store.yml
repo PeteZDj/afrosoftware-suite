@@ -6,6 +6,10 @@ on:
         type: boolean
         default: false
         description: Run the Suite installer and automatic update checks only
+      notes_only:
+        type: boolean
+        default: false
+        description: Install and open LifeMan Notes through the Suite
 permissions:
   contents: read
 jobs:
@@ -13,9 +17,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 35]
-        check: ["device"]
-        include: ${{ fromJSON(inputs.installers_only && '[]' || '[{"api":29,"check":"applications"}]') }}
+        include: >-
+          ${{ fromJSON(inputs.notes_only
+            && '[{"api":29,"check":"notes"},{"api":35,"check":"notes"}]'
+            || (inputs.installers_only
+              && '[{"api":29,"check":"device"},{"api":35,"check":"device"}]'
+              || '[{"api":29,"check":"device"},{"api":35,"check":"device"},{"api":29,"check":"applications"}]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -34,6 +41,8 @@ jobs:
           packages=()
           if [[ "$QA_CHECK" == device ]]; then
             packages=(com.afrosoftware.suite com.afrosoftware.desksync com.afrosoftware.ispvu)
+          elif [[ "$QA_CHECK" == notes ]]; then
+            packages=(com.afrosoftware.suite xyz.lifeman.notes)
           fi
           python3 android/qa/device.py fetch "$RUNNER_TEMP/apks" "${packages[@]}"
       - name: Enable emulator acceleration
@@ -52,5 +61,5 @@ jobs:
           path: android-device-screens
           if-no-files-found: ignore
   arm-applications:
-    if: ${{ !inputs.installers_only }}
+    if: ${{ !inputs.installers_only && !inputs.notes_only }}
     uses: ./.github/workflows/android-arm-audit.yml
