@@ -48,5 +48,10 @@
     "url": "https://afrosoftware.com/downloads/android/com.soundpull.app/1/soundpull-1.0.0.apk",
     "sha256": "fba50b7554e937228aa16782b1b712197c00df214db24c04da91b38d791a46a2",
     "code": 1
+  },
+  "xyz.lifeman.notes": {
+    "url": "https://lifeman.xyz/downloads/LifeMan-Notes-1.0.0.apk",
+    "sha256": "6d7aae324db740d89305040649564537b3da8f1d6c1762ecb7474fe27b9726f1",
+    "code": 1
   }
 }

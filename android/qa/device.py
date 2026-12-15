@@ -251,27 +251,27 @@ def device():
     print(f"Background download, notification and confirmed DeskSync upgrade to versionCode {latest} passed", flush=True)
     assert_no_crashes()
 
-def notes():
-    package = "xyz.lifeman.notes"
-    release = next(app for app in apps if app["package"] == package)
-    adb("shell", "wm", "size", "1080x2200")
-    adb("shell", "wm", "density", "300")
-    assert not adb("shell", "pm", "list", "packages", package)
-    install(store)
+def search_notes_in_store():
     launch(store)
     wait_for_catalog()
+    tap(wait_for(lambda n: n.get("text") == "All apps"))
     tap(wait_for(lambda n: n.get("class") == "android.widget.EditText" and has(n, "Search the app catalog")))
     adb("shell", "input", "text", "LifeMan%sNotes")
     adb("shell", "input", "keyevent", "KEYCODE_ENTER")
-    tap(wait_for(lambda n: n.get("content-desc") == "Install LifeMan Notes"))
-    click_text("Open settings")
-    toggle = wait_for(lambda n: n.get("checkable") == "true" and n.get("package") == "com.android.settings")
-    if toggle.get("checked") != "true":
-        tap(toggle)
-    adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    confirm = wait_for(lambda n: n.get("text", "").lower() == "install" and
+
+
+def install_notes_from_store(release, action, needs_permission=False):
+    tap(wait_for(lambda n: n.get("content-desc") == action + " LifeMan Notes"))
+    if needs_permission:
+        click_text("Open settings")
+        toggle = wait_for(lambda n: n.get("checkable") == "true" and n.get("package") == "com.android.settings")
+        if toggle.get("checked") != "true":
+            tap(toggle)
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    confirm = wait_for(lambda n: n.get("text", "").lower() in ("install", "update") and
                        "packageinstaller" in n.get("package", ""), 90)
     tap(confirm)
+    package = release["package"]
     end = time.monotonic() + 60
     while time.monotonic() < end and not has_version(package, release["code"]):
         time.sleep(1)
@@ -280,13 +280,39 @@ def notes():
                            (n.get("text", "").lower() == "done" and "packageinstaller" in n.get("package", "")))
     if next_action.get("content-desc") != "Open LifeMan Notes":
         tap(next_action)
-    open_app = wait_for(lambda n: n.get("content-desc") == "Open LifeMan Notes")
+    return wait_for(lambda n: n.get("content-desc") == "Open LifeMan Notes")
+
+
+def notes():
+    package = "xyz.lifeman.notes"
+    release = next(app for app in apps if app["package"] == package)
+    adb("shell", "wm", "size", "1080x2200")
+    adb("shell", "wm", "density", "300")
+    assert not adb("shell", "pm", "list", "packages", package)
+    install(store)
+    search_notes_in_store()
+    open_app = install_notes_from_store(release, "Install", needs_permission=True)
     screenshot("lifeman-notes-detected")
     tap(open_app)
     wait_for(lambda n: n.get("package") == package and has(n, "Sign in to LifeMan"), 75)
     screenshot("lifeman-notes-launched")
-    assert_no_crashes()
     print("Installed, detected and opened LifeMan Notes from the Suite.", flush=True)
+
+    # Replace the fresh fixture with the previously released direct-download APK.
+    # The package was absent before this test, and this fixture is never signed in.
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    assert "Success" in adb("uninstall", package)
+    assert "Success" in adb("install", str(folder / (package + ".old.apk")))
+    check_version(package, baselines[package]["code"])
+    first_install = re.search(r"firstInstallTime=([^\n]+)", adb("shell", "dumpsys", "package", package)).group(1)
+    search_notes_in_store()
+    open_updated_app = install_notes_from_store(release, "Update")
+    assert "firstInstallTime=" + first_install in adb("shell", "dumpsys", "package", package)
+    screenshot("lifeman-notes-updated")
+    tap(open_updated_app)
+    wait_for(lambda n: n.get("package") == package and has(n, "Sign in to LifeMan"), 75)
+    assert_no_crashes()
+    print("Detected the earlier direct-download installation and updated it in place.", flush=True)
 
 
 def applications():
