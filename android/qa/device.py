@@ -260,7 +260,10 @@ def notes():
     install(store)
     launch(store)
     wait_for_catalog()
-    tap(store_button("Install LifeMan Notes"))
+    tap(wait_for(lambda n: n.get("class") == "android.widget.EditText" and has(n, "Search the app catalog")))
+    adb("shell", "input", "text", "LifeMan%sNotes")
+    adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+    tap(wait_for(lambda n: n.get("content-desc") == "Install LifeMan Notes"))
     click_text("Open settings")
     toggle = wait_for(lambda n: n.get("checkable") == "true" and n.get("package") == "com.android.settings")
     if toggle.get("checked") != "true":
@@ -277,7 +280,7 @@ def notes():
                            (n.get("text", "").lower() == "done" and "packageinstaller" in n.get("package", "")))
     if next_action.get("content-desc") != "Open LifeMan Notes":
         tap(next_action)
-    open_app = store_button("Open LifeMan Notes")
+    open_app = wait_for(lambda n: n.get("content-desc") == "Open LifeMan Notes")
     screenshot("lifeman-notes-detected")
     tap(open_app)
     wait_for(lambda n: n.get("package") == package and has(n, "Sign in to LifeMan"), 75)
@@ -342,4 +345,11 @@ def assert_no_crashes():
         assert "Process: "+app["package"]+"," not in crash,app["name"]+" crashed"
 
 if __name__=="__main__":
-    {"fetch":fetch,"device":device,"notes":notes,"applications":applications}[sys.argv[1]]()
+    check = sys.argv[1]
+    try:
+        {"fetch":fetch,"device":device,"notes":notes,"applications":applications}[check]()
+    except (AssertionError, subprocess.SubprocessError):
+        if check == "notes":
+            screenshot("lifeman-notes-check-failed")
+            print(adb("logcat", "-b", "crash", "-d", "-t", "350")[-6500:], flush=True)
+        raise
