@@ -3,7 +3,7 @@
 #define ProductExe "AfroSoftware-Suite.exe"
 #define AppGuid "78C8873A-143B-406C-A552-1A052844BC2C"
 #define FileBase "AfroSoftware-Suite-Setup"
-#define SuiteIcon
+#define SuiteSetupIcon
 #endif
 [Setup]
 AppId={{{#AppGuid}}
@@ -21,12 +21,12 @@ ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutputFolder}
 OutputBaseFilename={#FileBase}
 UninstallDisplayIcon={app}\{#ProductExe}
-#ifdef SuiteIcon
-SetupIconFile=..\src\suite.ico
-#endif
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
+#ifdef SuiteSetupIcon
+SetupIconFile=..\src\suite.ico
+#endif
 CloseApplications=yes
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
