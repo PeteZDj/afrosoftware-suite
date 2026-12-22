@@ -68,13 +68,13 @@
   {
     "name": "LifeMan Notes",
     "package": "xyz.lifeman.notes",
-    "version": "1.0.1",
-    "code": 2,
-    "description": "Write and search your notes, record voice memos, and attach files in your synced LifeMan library.",
+    "version": "1.1.0",
+    "code": 3,
+    "description": "Dedicated notes, notebooks, voice recordings, attachments and shared LifeMan sync.",
     "bytes": 33413,
-    "sha256": "8a47ca1c71a89f38c948985dd6fda4343cd9808f3758b1d88db2dbfe1ab50e88",
+    "sha256": "82d4f01fd15008ed256d63914c0ef9c0a5b030eaeabfa948ffe692988a30e218",
     "certificate": "e9f34c8b2292e72c6eb877dd258a7e6b04a8e88ececec613771cf71fd1134891",
-    "url": "https://afrosoftware.com/downloads/android/xyz.lifeman.notes/2/LifeMan-Notes-1.0.1.apk",
+    "url": "https://afrosoftware.com/downloads/android/xyz.lifeman.notes/3/LifeMan-Notes-1.1.0.apk",
     "minSdk": 29,
     "site": "https://lifeman.xyz/notes-mobile/index.html",
     "abis": []
